@@ -1,0 +1,8 @@
+*.png
+*.md
+bin/
+obj/
+.vscode
+.DS_Store
+.qodo
+*.json
