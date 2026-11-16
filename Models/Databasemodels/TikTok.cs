@@ -6,7 +6,8 @@ namespace TikTokDbModels;
 public class TikTokAccount
 {
     public Guid TikTokAccountId {get;set;} 
-    public Guid UserId {get;set;}
+    public Guid UserId {get;set;} //fk
+    public Guid SystemFileId {get;set;}
     public string TikTokUsername {get;set;} = string.Empty;
     public TikTokAccountStatus Status {get;set;} 
     public DateTime CreatedAt {get;set;}
@@ -18,16 +19,18 @@ public class TikTokAccount
 
 }
 
+
 public class AccountDiscovered
 {
-    public Guid AccountDiscoveredUserId {get;set;}
-    public Guid TikTokAccountId {get;set;}
-    public Guid UserId {get;set;}
-    public bool IsValidForFollow {get;set;}
-    public bool IsValidForNextSearch {get;set;}
-    public DateTime DiscoveredAt {get;set;}
-    public bool IsFollowed {get;set;} 
-    public DateTime LastProcessed {get;set;}
+    public Guid AccountDiscoveredId { get; set; }
+    public Guid TikTokAccountId { get; set; }
+    public string TikTokUsername { get; set; } = string.Empty;
+    public Guid UserId { get; set; }
+    public bool IsValidForFollow { get; set; }
+    public bool IsValidForNextSearch { get; set; }
+    public DateTime DiscoveredAt { get; set; }
+    public bool IsFollowed { get; set; }
+    public DateTime LastProcessed { get; set; }
 }
 
 
@@ -40,7 +43,7 @@ public class DeferredSearch
 
     public Guid TikTokAccountId { get; set; }
 
-    public string UserId { get; set; } = string.Empty;
+    public Guid UserId { get; set; }
 
     public string TikTokUsername { get; set; } = string.Empty;
 

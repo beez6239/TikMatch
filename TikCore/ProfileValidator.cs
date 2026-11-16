@@ -8,8 +8,7 @@ public class ProfileValidator : IProfileValidator
     private readonly IHttpClientFactory _clientFactory;
     public ProfileValidator(IHttpClientFactory clientFactory)
     {
-        _clientFactory = clientFactory;
-        
+        _clientFactory = clientFactory;  
     }
 
     public Task<bool> ValidateFollowingToFollowerRatioAsync(int maximumFollowingToFollowerRatio)

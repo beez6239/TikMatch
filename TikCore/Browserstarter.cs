@@ -4,7 +4,7 @@ using Microsoft.Playwright;
 
 namespace TikBrowserStarter;
 
-public static class BrowserStarter
+public class BrowserSession
 {
     private static CamoufoxOptions camoufoxOptions = new CamoufoxOptions
     {

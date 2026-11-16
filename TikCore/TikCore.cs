@@ -6,24 +6,26 @@ using TikCoreModels;
 using Utilities;
 using ContractsTeleCommunicators;
 using ContractsTasksRunner;
+using Microsoft.Extensions.Logging;
 namespace TikCores;
 
 public class TikCore : ITikCore
 {
     private IPage? _page;
     private readonly ITeleCommunicator _telecommunicator;
+    private readonly string TikTokUrl = "https://www.tiktok.com/";
 
-     private readonly ITaskRunner _taskRunner;
+    private readonly ITaskRunner _taskRunner;
 
     public TikCore(ITeleCommunicator telecommunicator, ITaskRunner taskRunner)
     {
         _telecommunicator = telecommunicator;
         _taskRunner = taskRunner;
     }
-    public async Task InitPage()
-    {
-        _page = await BrowserStarter.StartBrowser();
-    }
+    // public async Task InitPage()
+    // {
+    //     _page = await BrowserStarter.StartBrowser();
+    // }
     public async Task<bool> TikSessionLogin(TikLogin tiklogin, string Url, CancellationToken ct)
     {
         try
@@ -108,6 +110,8 @@ public class TikCore : ITikCore
                 return await InsertTwoStepCode(code, twostepmodal);
 
             }, delay, combinedcts.Token);
+
+            
             
           return loggedIn;
 
@@ -170,14 +174,75 @@ public class TikCore : ITikCore
         throw new NotImplementedException();
     }
 
-    public Task<bool> FollowFriend(string Username, CancellationToken ct)
+    public async Task<bool> FollowFriend(string Username, CancellationToken ct)
     {
-        throw new NotImplementedException();
+        if (string.IsNullOrWhiteSpace(Username)) throw new ArgumentNullException(nameof(Username));
+        if (_page == null) throw new Exception("Page context was not found... ");
+
+        var newbrowserpage = await _page.Context.NewPageAsync();
+        try
+        {
+            await newbrowserpage.Mouse.WheelAsync(0, 467);
+            await newbrowserpage.Mouse.WheelAsync(0, -467);
+
+            var Followingbtn = newbrowserpage.GetByTestId("tux-web-text").Filter(new LocatorFilterOptions() { HasTextString = "Following" });
+
+            if (!await Followingbtn.IsVisibleAsync())
+            {
+                 var followbtn = newbrowserpage.GetByTestId("tux-web-text").Filter(new LocatorFilterOptions() { HasTextString = "Follow" });
+                 if(await followbtn.IsVisibleAsync())
+                    await followbtn.ClickAsync();
+
+
+                var success =  await VerifyFollow(newbrowserpage);
+                if(!success)
+                {
+                    //TODO:  Mark account as dead 
+                }
+
+                return true;
+
+            }else
+            {
+                throw new InvalidOperationException("User was already followed");
+            }
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+        finally
+        {
+            await newbrowserpage.CloseAsync();
+        }
+       
     }
 
-    public Task<bool> UnFollowFriend(string Username, CancellationToken ct)
+    protected virtual async Task<bool> VerifyFollow(IPage page)
     {
-        throw new NotImplementedException();
+
+        var random = new Random();
+        var jitter = random.Next(1, 2000);
+        var delay = jitter + 1000;
+
+        await Task.Delay(TimeSpan.FromSeconds(delay));
+
+        await page.ReloadAsync();
+
+        var followbtn = page.GetByTestId("tux-web-text").Filter(new LocatorFilterOptions() { HasTextString = "Follow" });
+        if(await followbtn.IsVisibleAsync())
+        {
+           return false;
+        } 
+
+        return true;
+    }
+
+
+    public async Task<bool> UnFollowFriend(string Username, CancellationToken ct)
+    {
+       
+       return false; 
     }
 
     public Task<bool> SendMessage(string Username, CancellationToken ct)

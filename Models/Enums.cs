@@ -1,6 +1,13 @@
 
 namespace TikMatchEnums;
 
+
+public enum FileType
+{
+    None,
+    TikTok
+}
+
 public enum SearchType
 {
     None,
