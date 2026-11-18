@@ -12,7 +12,8 @@ public class TikTokAccount
     public TikTokAccountStatus Status {get;set;} 
     public DateTime CreatedAt {get;set;}
     public DateTime LastCheckedAt {get;set;}
-
+    
+    
     public ICollection<AccountDiscovered> DiscoveredAccounts {get;set;} = [];
 
     public ICollection<DeferredSearch> DeferredSearch {get;set;} = [];

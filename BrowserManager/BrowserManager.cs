@@ -2,8 +2,6 @@
 
 
 using System.Collections.Concurrent;
-using System.Net;
-using System.Threading.Tasks;
 using Browser;
 using CamoufoxNet;
 using Microsoft.Playwright;

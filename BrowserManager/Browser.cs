@@ -10,23 +10,24 @@ namespace Browser;
 
 public class BrowserSession
 {
-    public IBrowserContext? Context {get;set;}
-    public IPage? Page {get;set;}
-    public string SessionId {get;set;} = string.Empty;
-    public bool IsConnected {get;set;} = false; 
-    public DateTime? LastUsed {get;set;}
-    public DateTime? DisconnectedAt {get;set;}
+    public IBrowserContext? Context { get; set; }
+    public IPage? Page { get; set; }
+    public string SessionId { get; set; } = string.Empty;
+    public bool IsConnected { get; set; } = false;
+    public DateTime? LastUsed { get; set; }
+    public DateTime? DisconnectedAt { get; set; }
 
     public ConcurrentDictionary<string, byte> Connections = [];
 
-    public CancellationTokenSource SessionCts {get;set;} = default!;
-    public CancellationTokenSource StreamCts {get;set;} = default!;
+    public CancellationTokenSource SessionCts { get; set; } = default!;
+    public CancellationTokenSource StreamCts { get; set; } = default!;
 
-    public Channel<byte[]> SessionFrameChannel {get;set;}
+    public Channel<byte[]> SessionFrameChannel { get; set; }
 
     private readonly int TargetFps = 50;
     private int StreamStarted = 0;
 
+    private Task _StreamTask;
 
 
     public BrowserSession()
@@ -38,6 +39,59 @@ public class BrowserSession
             SingleWriter = true
         });
     }
+
+
+    public async Task StartStreamAsync()
+    {
+        if (Interlocked.Exchange(ref StreamStarted, 1) == 1)
+            return;
+        try
+        {
+            if (_StreamTask is { IsCompleted: true }) return;
+
+            StreamCts.Dispose();
+
+            var cts = new CancellationTokenSource();
+            StreamCts = cts;
+
+            _StreamTask = RunStreamAsync(cts.Token);
+        }
+        finally
+        {
+
+        }
+
+
+
+    }
+
+
+
+    public async Task RunStreamAsync(CancellationToken cts)
+    {
+        try
+        {
+            await foreach (var frame in GetSessionFrameStreams(cts))
+            {
+                if (frame.Length <= 0 || frame == null)
+                    continue;
+
+                await SessionFrameChannel.Writer.WriteAsync(frame, cts);
+
+            }
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            Log.Logger.Warning("Stream was stopped normally.. ");
+        }
+        catch (Exception ex)
+        {
+            Log.Logger.Error($"{ex.ToString}");
+        }
+
+    }
+
+
 
     public void StopStream()
     {
@@ -69,6 +123,7 @@ public class BrowserSession
             await Page.Context.CloseAsync();
             SessionCts.Cancel();
             SessionCts.Dispose();
+
             DisconnectedAt = DateTime.UtcNow;
             IsConnected = false;
 
@@ -81,39 +136,6 @@ public class BrowserSession
 
 
 
-
-    public void StartStream()
-    {
-        if (Interlocked.Exchange(ref StreamStarted, 1) == 1)
-            return;
-
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await foreach (var frame in GetSessionFrameStreams(StreamCts.Token))
-                {
-                    if (frame.Length <= 0 || frame == null)
-                        continue;
-
-                    await SessionFrameChannel.Writer.WriteAsync(frame, StreamCts.Token);
-
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                Log.Logger.Warning("Stream was stopped normally.. ");
-
-            }
-            catch (Exception ex)
-            {
-                Log.Logger.Error($"{ex.ToString}");
-            }
-
-        });
-    }
-
-
     public async IAsyncEnumerable<byte[]> GetSessionFrameStreams([EnumeratorCancellation] CancellationToken cts)
     {
 
@@ -123,7 +145,7 @@ public class BrowserSession
             byte[] screenshot = null!;
             try
             {
-                
+
                 if (Page == null || Page.IsClosed)
                 {
                     await Task.Delay(500, cts);
@@ -152,7 +174,7 @@ public class BrowserSession
             {
                 Log.Logger.Error($"{ex.ToString}");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Log.Logger.Fatal($"{ex.ToString}");
             }
