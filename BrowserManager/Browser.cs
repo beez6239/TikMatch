@@ -19,15 +19,15 @@ public class BrowserSession
 
     public ConcurrentDictionary<string, byte> Connections = [];
 
-    public CancellationTokenSource SessionCts { get; set; } = default!;
-    public CancellationTokenSource StreamCts { get; set; } = default!;
+    public CancellationTokenSource? SessionCts { get; set; } = default!;
+    public CancellationTokenSource? StreamCts { get; set; } = default!;
 
     public Channel<byte[]> SessionFrameChannel { get; set; }
 
     private readonly int TargetFps = 50;
     private int StreamStarted = 0;
 
-    private Task _StreamTask;
+    private Task? _StreamTask;
 
 
     public BrowserSession()
@@ -48,24 +48,19 @@ public class BrowserSession
         try
         {
             if (_StreamTask is { IsCompleted: true }) return;
-
-            StreamCts.Dispose();
+            StreamCts?.Dispose();
 
             var cts = new CancellationTokenSource();
             StreamCts = cts;
 
             _StreamTask = RunStreamAsync(cts.Token);
-        }
-        finally
+
+        }catch(Exception ex)
         {
-
+              Log.Logger.Error($"{ex.ToString}");
         }
-
-
 
     }
-
-
 
     public async Task RunStreamAsync(CancellationToken cts)
     {
@@ -93,47 +88,42 @@ public class BrowserSession
 
 
 
-    public void StopStream()
+    public async Task StopStream()
     {
         if (Interlocked.Exchange(ref StreamStarted, 0) == 0)
             return;
         try
         {
+            if(StreamCts is null) return; 
+
             StreamCts.Cancel();
+            if(_StreamTask is not null)
+               await _StreamTask; 
+
             StreamCts.Dispose();
+            StreamCts = null;
+            _StreamTask = null; 
 
         }
         catch (Exception ex)
         {
             Log.Logger.Error($"{ex.ToString}");
         }
-        finally
-        {
-            SessionFrameChannel.Writer.TryComplete();
-        }
     }
-
 
 
     public async Task CloseSession()
     {
-        if (Page == null) return;
         try
         {
-            await Page.Context.CloseAsync();
-            SessionCts.Cancel();
-            SessionCts.Dispose();
-
-            DisconnectedAt = DateTime.UtcNow;
-            IsConnected = false;
-
+            await StopStream();
+            SessionFrameChannel.Writer.TryComplete();
         }
         catch (Exception ex)
         {
             Log.Logger.Error($"{ex.ToString}");
         }
     }
-
 
 
     public async IAsyncEnumerable<byte[]> GetSessionFrameStreams([EnumeratorCancellation] CancellationToken cts)
@@ -187,7 +177,6 @@ public class BrowserSession
             var delay = frametime - elaspedtime;
             if (delay > 0)
                 await Task.Delay(delay, cts);
-
         }
 
     }

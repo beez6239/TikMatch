@@ -6,3 +6,6 @@ obj/
 .DS_Store
 .qodo
 *.json
+!TikMatcher/package.json
+!TikMatcher/package-lock.json
+TikMatcher/node_modules/

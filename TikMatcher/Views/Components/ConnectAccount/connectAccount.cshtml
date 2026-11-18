@@ -1,0 +1,133 @@
+<div id="connect-tiktok-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-background/90 p-0 backdrop-blur-sm md:p-6"
+     data-modal-backdrop aria-hidden="true">
+    <section role="dialog" aria-modal="true" aria-labelledby="connect-tiktok-title" tabindex="-1"
+             class="flex h-full w-full flex-col border-border bg-card shadow-md outline-none md:h-auto md:max-h-[calc(100vh-3rem)] md:max-w-3xl md:rounded-xl md:border">
+        <header class="flex items-start justify-between border-b border-border px-5 py-5 md:px-7">
+            <div>
+                <div class="mb-3 flex items-center gap-2"><span
+                    class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"><iconify-icon
+                    icon="lucide:shield-check" class="text-lg"></iconify-icon></span><span
+                    class="text-xs font-semibold uppercase tracking-wider text-primary">Secure remote browser</span></div>
+                <h1 id="connect-tiktok-title" class="text-balance font-heading text-2xl font-bold text-foreground">Connect your TikTok account</h1>
+                <p class="mt-2 text-sm text-muted-foreground">Log in below, then press Verify.</p>
+            </div>
+            <button type="button" data-close-modal aria-label="Close"
+                    class="min-h-11 rounded-lg p-2 text-muted-foreground"><iconify-icon icon="lucide:x"
+                                                                                       class="text-xl"></iconify-icon></button>
+        </header>
+
+        <div class="flex flex-1 flex-col overflow-y-auto px-5 py-5 md:px-7">
+            <div class="mx-auto flex w-full max-w-md flex-col items-center">
+                <div class="relative w-full max-w-[450px] overflow-hidden rounded-xl border border-border bg-muted shadow-md">
+                    <!-- Mount your remote browser canvas/stream inside #tiktok-stream -->
+                    <div id="tiktok-stream" class="aspect-[9/14] max-h-[70vh] w-full bg-secondary">
+                        <div class="flex h-full flex-col items-center justify-center gap-4 px-8 text-center">
+                            <div class="flex h-14 w-14 items-center justify-center rounded-full bg-card text-primary shadow-md">
+                                <iconify-icon icon="lucide:loader-circle" class="animate-spin text-3xl"></iconify-icon>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-foreground">Starting secure browser</p>
+                                <p class="mt-1 text-sm text-muted-foreground">Preparing an isolated TikTok session</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-border bg-card/95 px-4 py-3 text-xs">
+                        <span class="inline-flex items-center gap-2 text-primary"><span class="h-2 w-2 rounded-full bg-primary"></span>Live stream ready</span>
+                        <span class="font-mono text-muted-foreground">450 × 700</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 w-full rounded-lg border border-border bg-muted px-4 py-3">
+                    <p id="tiktok-status" aria-live="polite" class="flex items-center gap-3 text-sm text-foreground">
+                        <iconify-icon id="tiktok-status-icon" icon="lucide:loader-circle" class="animate-spin text-lg text-primary"></iconify-icon>
+                        <span id="tiktok-status-text">Starting secure browser...</span>
+                    </p>
+                </div>
+
+                <div class="mt-4 flex w-full gap-3 rounded-lg bg-accent p-4"><iconify-icon
+                    icon="lucide:lock-keyhole" class="mt-0.5 text-lg text-primary"></iconify-icon>
+                    <p class="text-sm leading-6 text-muted-foreground"><span class="font-medium text-foreground">Secure session.</span>
+                        We never see or store your password.</p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="flex items-center justify-between border-t border-border px-5 py-4 md:px-7">
+            <button type="button" data-close-modal
+                    class="min-h-11 rounded-lg px-4 text-sm font-semibold text-foreground">Cancel</button>
+            <button type="button" id="tiktok-verify" disabled
+                    class="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50"><span
+                class="inline-flex items-center gap-2"><iconify-icon id="tiktok-verify-icon" icon="lucide:loader-circle"
+                                                                     class="animate-spin text-lg"></iconify-icon>Verify login</span></button>
+        </footer>
+    </section>
+</div>
+
+<script>
+    (function () {
+        var modal = document.getElementById('connect-tiktok-modal');
+        var dialog = modal.querySelector('[role="dialog"]');
+        var verifyBtn = document.getElementById('tiktok-verify');
+        var verifyIcon = document.getElementById('tiktok-verify-icon');
+        var statusIcon = document.getElementById('tiktok-status-icon');
+        var statusText = document.getElementById('tiktok-status-text');
+        var lastFocus = null;
+        var FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+        function open() {
+            lastFocus = document.activeElement;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            dialog.focus();
+            modal.dispatchEvent(new CustomEvent('modal:open'));
+        }
+
+        function close() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            if (lastFocus && lastFocus.focus) lastFocus.focus();
+            modal.dispatchEvent(new CustomEvent('modal:close'));
+        }
+
+        function setVerifyEnabled(on) {
+            verifyBtn.disabled = !on;
+            verifyIcon.classList.toggle('hidden', on);
+        }
+
+        function setStatus(text, state) {
+            statusText.textContent = text;
+            var map = {
+                loading: ['lucide:loader-circle', 'animate-spin text-lg text-primary'],
+                success: ['lucide:circle-check', 'text-lg text-primary'],
+                error: ['lucide:circle-alert', 'text-lg text-destructive']
+            };
+            var s = map[state] || map.loading;
+            statusIcon.setAttribute('icon', s[0]);
+            statusIcon.className = s[1];
+        }
+
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('[data-open-modal="connect-tiktok-modal"]')) { open(); return; }
+            if (e.target.closest('#connect-tiktok-modal [data-close-modal]')) { close(); return; }
+            if (e.target === modal) close(); // backdrop click
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (modal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') { close(); return; }
+            if (e.key === 'Tab') { // keep focus inside the dialog
+                var items = dialog.querySelectorAll(FOCUSABLE);
+                if (!items.length) return;
+                var first = items[0], last = items[items.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+        });
+
+        window.TikTokConnectModal = { open: open, close: close, setVerifyEnabled: setVerifyEnabled, setStatus: setStatus, verifyButton: verifyBtn };
+    })();
+</script>

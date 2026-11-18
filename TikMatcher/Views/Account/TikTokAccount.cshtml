@@ -1,0 +1,137 @@
+<main class="flex-1 p-5 md:p-8">
+    <header class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div>
+            <p class="text-sm font-medium text-primary">Wednesday, November 18</p>
+            <h1 class="mt-1 text-balance font-heading text-2xl font-bold text-foreground">TikTok accounts</h1>
+            <p class="mt-2 text-sm text-muted-foreground">Connect and manage the TikTok profiles your team works with.
+            </p>
+        </div>
+
+        <button data-uxm-link="Connect TikTok Account Modal"
+                class="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-md"><span
+            class="inline-flex items-center gap-2"><iconify-icon icon="lucide:plus"
+                                                                 class="text-lg"></iconify-icon>Connect TikTok account</span>
+        </button>
+
+    </header>
+
+    <section
+        class="mt-7 flex flex-col gap-4 rounded-xl border border-primary bg-card p-5 shadow-md md:flex-row md:items-center md:justify-between">
+        <div class="flex items-start gap-3">
+            <div class="mt-1 flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary">
+                <iconify-icon icon="lucide:shield-check" class="text-xl"></iconify-icon>
+            </div>
+            <div>
+                <h2 class="font-heading text-lg font-semibold text-foreground">All accounts are connected</h2>
+                <p class="mt-1 text-sm text-muted-foreground">Each account signs in through an isolated browser session. Last check 8 minutes ago.</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3"><span
+            class="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">Sessions active</span><button
+            class="min-h-11 rounded-lg border border-border bg-background px-4 text-sm font-semibold text-foreground">Verify all</button>
+        </div>
+    </section>
+
+    <section class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="rounded-xl border border-border bg-card p-5">
+            <p class="text-sm font-medium text-muted-foreground">Connected accounts</p>
+            <p class="mt-3 font-heading text-2xl font-bold text-foreground">2</p>
+            <p class="mt-2 text-xs font-semibold text-primary">0 <span class="font-normal text-muted-foreground">need attention</span></p>
+        </article>
+        <article class="rounded-xl border border-border bg-card p-5">
+            <p class="text-sm font-medium text-muted-foreground">Publishing + analytics</p>
+            <p class="mt-3 font-heading text-2xl font-bold text-foreground">1</p>
+            <p class="mt-2 text-xs text-muted-foreground">Full access</p>
+        </article>
+        <article class="rounded-xl border border-border bg-card p-5">
+            <p class="text-sm font-medium text-muted-foreground">Analytics only</p>
+            <p class="mt-3 font-heading text-2xl font-bold text-foreground">1</p>
+            <p class="mt-2 text-xs text-muted-foreground">Read access</p>
+        </article>
+        <article class="rounded-xl border border-border bg-card p-5">
+            <p class="text-sm font-medium text-muted-foreground">Last verified</p>
+            <p class="mt-3 font-heading text-2xl font-bold text-foreground">10:42 AM</p>
+            <p class="mt-2 text-xs text-muted-foreground">Today</p>
+        </article>
+    </section>
+
+    <section class="mt-6 overflow-hidden rounded-xl border border-border bg-card">
+        <div class="flex items-center justify-between px-6 py-5">
+            <div>
+                <h2 class="font-heading text-lg font-semibold text-foreground">Connected accounts</h2>
+                <p class="mt-1 text-sm text-muted-foreground">Profiles available for publishing and analytics.</p>
+            </div>
+            <button class="text-sm font-semibold text-primary"><span class="inline-flex items-center gap-2"><iconify-icon
+                icon="lucide:refresh-cw" class="text-base"></iconify-icon>Refresh</span></button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[680px] text-left text-sm">
+                <thead class="border-y border-border bg-muted text-xs uppercase tracking-wider text-muted-foreground">
+                    <tr>
+                        <th class="px-6 py-3">Account</th>
+                        <th class="px-6 py-3">Connection</th>
+                        <th class="px-6 py-3">Last verified</th>
+                        <th class="px-6 py-3">Access</th>
+                        <th class="px-6 py-3"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border text-foreground">
+                    <tr>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-base font-bold text-primary">N</div>
+                                <div>
+                                    <p class="font-semibold text-foreground">northstar.studio</p>
+                                    <p class="text-xs text-muted-foreground">Northstar Studio</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4"><span
+                            class="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">Connected</span></td>
+                        <td class="px-6 py-4 text-muted-foreground">Today, 10:42 AM</td>
+                        <td class="px-6 py-4 text-muted-foreground">Publishing + analytics</td>
+                        <td class="px-6 py-4 text-right"><button aria-label="More actions"
+                            class="min-h-11 rounded-lg p-2 text-muted-foreground"><iconify-icon
+                            icon="lucide:more-horizontal" class="text-xl"></iconify-icon></button></td>
+                    </tr>
+                    <tr>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-base font-bold text-tertiary">M</div>
+                                <div>
+                                    <p class="font-semibold text-foreground">madebymeridian</p>
+                                    <p class="text-xs text-muted-foreground">Meridian Goods</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4"><span
+                            class="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">Connected</span></td>
+                        <td class="px-6 py-4 text-muted-foreground">Nov 16, 4:18 PM</td>
+                        <td class="px-6 py-4 text-muted-foreground">Analytics only</td>
+                        <td class="px-6 py-4 text-right"><button aria-label="More actions"
+                            class="min-h-11 rounded-lg p-2 text-muted-foreground"><iconify-icon
+                            icon="lucide:more-horizontal" class="text-xl"></iconify-icon></button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="mt-6 grid gap-4 md:grid-cols-3">
+        <article class="rounded-xl border border-border bg-card p-5">
+            <iconify-icon icon="lucide:shield-check" class="text-2xl text-primary"></iconify-icon>
+            <h2 class="mt-3 font-heading text-lg font-semibold text-foreground">Isolated sign-in</h2>
+            <p class="mt-2 text-sm text-muted-foreground">Credentials stay inside the remote browser session.</p>
+        </article>
+        <article class="rounded-xl border border-border bg-card p-5">
+            <iconify-icon icon="lucide:refresh-cw" class="text-2xl text-tertiary"></iconify-icon>
+            <h2 class="mt-3 font-heading text-lg font-semibold text-foreground">Re-auth alerts</h2>
+            <p class="mt-2 text-sm text-muted-foreground">We flag connections that need your attention.</p>
+        </article>
+        <article class="rounded-xl border border-border bg-card p-5">
+            <iconify-icon icon="lucide:activity" class="text-2xl text-primary"></iconify-icon>
+            <h2 class="mt-3 font-heading text-lg font-semibold text-foreground">Live account health</h2>
+            <p class="mt-2 text-sm text-muted-foreground">Track verification and access status at a glance.</p>
+        </article>
+    </section>
+</main>

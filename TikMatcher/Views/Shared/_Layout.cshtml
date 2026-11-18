@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Poppins:wght@100..900&family=Fira+Code:wght@300..700&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+    <link id="theme-fonts" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+   
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js"></script>
+</head>
+
+<body class="body w-full">
+
+    <div class="min-h-screen w-full bg-background flex flex-col relative">
+        <header class="w-full border-b border-border bg-card">
+            <div class="flex items-center justify-between px-5 py-4">
+                    
+                <div class="flex items-center gap-3">
+                        
+                    <div
+                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                        <iconify-icon icon="lucide:music-2" class="text-xl"></iconify-icon>
+                            
+                    </div>
+                           
+                    <div>
+                        <p class="font-heading font-semibold text-foreground">Creator Ops</p>
+                        <p class="text-xs text-muted-foreground">TikTok automation</p>
+                    </div>
+                </div>
+
+                <div
+                    class="ml-auto flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+                    <iconify-icon icon="lucide:user" class="text-lg"></iconify-icon>
+                </div>
+            </header>
+            @RenderBody()
+        </div>
+                                                       
+</body>
+
+</html>

@@ -2,6 +2,7 @@
 
 
 using System.Collections.Concurrent;
+using System.Threading.Tasks;
 using Browser;
 using CamoufoxNet;
 using Microsoft.Playwright;
@@ -107,13 +108,13 @@ public class BrowserManager : IBrowserManager
         }
     }
 
-    public void CloseSessionStream(string sessionId)
+    public async Task CloseSessionStream(string sessionId)
     {
         if (_Sessions.TryGetValue(sessionId, out var session))
         {
             if (ActiveStreamscts.TryRemove(sessionId, out var _))
             {
-                session.StopStream();
+                await session.StopStream();
             }
         }
     }
@@ -122,7 +123,7 @@ public class BrowserManager : IBrowserManager
     {
         if (_ConnectionMap.TryGetValue(ConnectionId, out var sessionId))
         {
-           if(_Sessions.TryGetValue(sessionId, out var session))
+            if(_Sessions.TryGetValue(sessionId, out var session))
             {
                 return session; 
             }

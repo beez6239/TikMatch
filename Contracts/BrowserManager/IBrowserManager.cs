@@ -8,7 +8,7 @@ public interface IBrowserManager
     public object? GetSessionById(string SessionId);
     public void DetachConnection(string ConnectionId); 
     public Task DeleteSession(string sessionId);
-    public void CloseSessionStream(string sessionId);
+    public  Task CloseSessionStream(string sessionId);
     public Task<List<string>> GetAllIdleSessions();
 
 }

@@ -3,7 +3,7 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
 
 builder.Services.AddMyServices();
 
@@ -17,11 +17,10 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
 }
+app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
-
-
-
+app.MapControllers();
 
 app.Run();
