@@ -3,6 +3,7 @@
 
 using System.Collections.Concurrent;
 using System.Net;
+using System.Threading.Tasks;
 using Browser;
 using CamoufoxNet;
 using Microsoft.Playwright;
@@ -15,6 +16,11 @@ public class BrowserManager : IBrowserManager
 
     private ConcurrentDictionary<string, BrowserSession> _Sessions { get; set; } = [];
     private ConcurrentDictionary<string, string> _ConnectionMap { get; set; } = [];
+
+    private ConcurrentDictionary<string, CancellationTokenSource> ActiveStreamscts {get;set;} = [];
+    private ConcurrentDictionary<string, CancellationTokenSource> ActiveSessionscts {get;set;} = []; 
+
+    
     private IPlaywright? _pw; 
     // private IBrowserContext? _browsercontext; 
     private CamoufoxOptions _options;
@@ -43,7 +49,7 @@ public class BrowserManager : IBrowserManager
         {
             session.IsConnected = true;
             session.LastUsed = DateTime.UtcNow;
-            Log.Logger.Information($"Session with Id {SessionId} is now active.....  ");
+            Log.Logger.Information($"Session with Id {SessionId} is now active..... ");
 
             return session;
         }
@@ -53,6 +59,9 @@ public class BrowserManager : IBrowserManager
 
         var sessioncts = new CancellationTokenSource();
         var streamcts = new CancellationTokenSource();
+
+        ActiveStreamscts[SessionId] = streamcts;
+        ActiveSessionscts[SessionId] = sessioncts;
 
         var newsession = new BrowserSession
         {
@@ -89,25 +98,55 @@ public class BrowserManager : IBrowserManager
         }
     }
 
-    public void DeleteSession(string sessionId)
+    public async Task DeleteSession(string sessionId)
     {
-        throw new NotImplementedException();
+        if (_Sessions.TryGetValue(sessionId, out var session))
+        {
+            if (ActiveSessionscts.TryRemove(sessionId, out var _))
+            {
+                await session.CloseSession();
+            }
+        }
     }
 
-  
+    public void CloseSessionStream(string sessionId)
+    {
+        if (_Sessions.TryGetValue(sessionId, out var session))
+        {
+            if (ActiveStreamscts.TryRemove(sessionId, out var _))
+            {
+                session.StopStream();
+            }
+        }
+    }
+
+    public object? GetConnectionById(string ConnectionId)
+    {
+        if (_ConnectionMap.TryGetValue(ConnectionId, out var sessionId))
+        {
+           if(_Sessions.TryGetValue(sessionId, out var session))
+            {
+                return session; 
+            }
+        }
+        return null;
+    }
+
+    public object? GetSessionById(string SessionId)
+    {
+        if(_Sessions.TryGetValue(SessionId, out var session))
+        {
+            return session;
+        }
+        return null;
+    }
+
 
     public Task<List<string>> GetAllIdleSessions()
     {
         throw new NotImplementedException();
     }
 
-    public Task<object> GetConnectionById(string ConnectionId)
-    {
-        throw new NotImplementedException();
-    }
 
-    public Task<object> GetSessionById(string SessionId)
-    {
-        throw new NotImplementedException();
-    }
+
 }

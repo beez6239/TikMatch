@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
+using System.Threading.Tasks;
 using Microsoft.Playwright;
 using Serilog;
 
@@ -57,6 +58,27 @@ public class BrowserSession
             SessionFrameChannel.Writer.TryComplete();
         }
     }
+
+
+
+    public async Task CloseSession()
+    {
+        if (Page == null) return;
+        try
+        {
+            await Page.Context.CloseAsync();
+            SessionCts.Cancel();
+            SessionCts.Dispose();
+            DisconnectedAt = DateTime.UtcNow;
+            IsConnected = false;
+
+        }
+        catch (Exception ex)
+        {
+            Log.Logger.Error($"{ex.ToString}");
+        }
+    }
+
 
 
 
