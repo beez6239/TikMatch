@@ -1,6 +1,5 @@
  
-      @import "tailwindcss";
-      @theme inline {
+  @theme inline {
         --color-background: var(--background);
         --color-foreground: var(--foreground);
         --color-primary: var(--primary);
@@ -119,4 +118,125 @@
             color: var(--destructive-text, var(--destructive));
         }
 
-        /* <style type="text/tailwindcss"> */
+        .app-shell {
+            min-height: 100vh;
+            display: flex;
+            align-items: stretch;
+            background: var(--background);
+        }
+
+        .app-sidebar {
+            width: 256px;
+            flex: 0 0 256px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            background: var(--card);
+            border-right: 1px solid var(--border);
+        }
+
+        .sidebar-brand {
+            height: 81px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-brand-info,
+        .sidebar-nav-link {
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-brand-info {
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .sidebar-brand-mark {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .sidebar-menu {
+            display: block;
+            padding: 16px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sidebar-nav-link {
+            min-height: 44px;
+            gap: 12px;
+            padding: 0 12px;
+            border-radius: 10px;
+            color: var(--muted-foreground);
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 160ms ease, color 160ms ease;
+        }
+
+        .sidebar-nav-link:hover {
+            background: var(--secondary);
+            color: var(--foreground);
+        }
+
+        .sidebar-nav-link.active {
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .sidebar-toggle {
+            display: none;
+            width: 44px;
+            height: 44px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            color: var(--foreground);
+        }
+
+        .app-main {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        @media (max-width: 1023px) {
+            .app-shell {
+                flex-direction: column;
+            }
+
+            .app-sidebar {
+                width: 100%;
+                height: auto;
+                flex-basis: auto;
+                position: relative;
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .sidebar-toggle {
+                display: flex;
+            }
+
+            .sidebar-menu {
+                display: none;
+            }
+
+            .app-sidebar.open .sidebar-menu {
+                display: block;
+            }
+        }

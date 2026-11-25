@@ -26,7 +26,7 @@ public class AccountController : BaseController
 
 
     [Route("[action]")]
-    public IActionResult ConnectAccount(string UserId)
+    public IActionResult ConnectAccount()
     {
         return ViewComponent("ConnectAccount");
     }

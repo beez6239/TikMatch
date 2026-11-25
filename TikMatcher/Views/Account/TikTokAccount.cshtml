@@ -1,18 +1,20 @@
+
+<div id="connectionmodal"></div>
+
 <main class="flex-1 p-5 md:p-8">
     <header class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
             <p class="text-sm font-medium text-primary">Wednesday, November 18</p>
             <h1 class="mt-1 text-balance font-heading text-2xl font-bold text-foreground">TikTok accounts</h1>
-            <p class="mt-2 text-sm text-muted-foreground">Connect and manage the TikTok profiles your team works with.
-            </p>
+            <p class="mt-2 text-sm text-muted-foreground">Connect and manage the TikTok profiles your team works with.</p>
         </div>
 
-        <button data-uxm-link="Connect TikTok Account Modal"
+        <button id="connectBtn" data-uxm-link="Connect TikTok Account Modal"
                 class="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-md"><span
             class="inline-flex items-center gap-2"><iconify-icon icon="lucide:plus"
-                                                                 class="text-lg"></iconify-icon>Connect TikTok account</span>
+             class="text-lg"></iconify-icon>Connect TikTok account</span>
         </button>
-
+        
     </header>
 
     <section
@@ -135,3 +137,8 @@
         </article>
     </section>
 </main>
+
+@section AccountScript
+{
+    <script type="module" src="~/js/account.js"></script>
+}

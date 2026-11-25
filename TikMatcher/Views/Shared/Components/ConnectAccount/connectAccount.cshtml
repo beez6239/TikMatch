@@ -1,4 +1,5 @@
-<div id="connect-tiktok-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-background/90 p-0 backdrop-blur-sm md:p-6"
+
+<div id="connect-tiktok-modal" class="fixed hidden inset-0 z-50 items-center justify-center bg-background/90 p-0 backdrop-blur-sm md:p-6"
      data-modal-backdrop aria-hidden="true">
     <section role="dialog" aria-modal="true" aria-labelledby="connect-tiktok-title" tabindex="-1"
              class="flex h-full w-full flex-col border-border bg-card shadow-md outline-none md:h-auto md:max-h-[calc(100vh-3rem)] md:max-w-3xl md:rounded-xl md:border">
@@ -12,7 +13,7 @@
                 <p class="mt-2 text-sm text-muted-foreground">Log in below, then press Verify.</p>
             </div>
             <button type="button" data-close-modal aria-label="Close"
-                    class="min-h-11 rounded-lg p-2 text-muted-foreground"><iconify-icon icon="lucide:x"
+                    class="closeloginmodal min-h-11 rounded-lg p-2 text-muted-foreground"><iconify-icon icon="lucide:x"
                                                                                        class="text-xl"></iconify-icon></button>
         </header>
 
@@ -53,17 +54,23 @@
         </div>
 
         <footer class="flex items-center justify-between border-t border-border px-5 py-4 md:px-7">
-            <button type="button" data-close-modal
-                    class="min-h-11 rounded-lg px-4 text-sm font-semibold text-foreground">Cancel</button>
+            <button ype="button" data-close-modal
+                    class="closeloginmodal min-h-11 rounded-lg px-4 text-sm font-semibold text-foreground">Cancel</button>
+            
+            
             <button type="button" id="tiktok-verify" disabled
                     class="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50"><span
                 class="inline-flex items-center gap-2"><iconify-icon id="tiktok-verify-icon" icon="lucide:loader-circle"
-                                                                     class="animate-spin text-lg"></iconify-icon>Verify login</span></button>
+                class="animate-spin text-lg"></iconify-icon>Verify login</span></button>
         </footer>
     </section>
 </div>
 
-<script>
+   @section ConnectModalJs {
+    <script type="module" src="./js/account.js"></script>
+ }
+
+@* <script>
     (function () {
         var modal = document.getElementById('connect-tiktok-modal');
         var dialog = modal.querySelector('[role="dialog"]');
@@ -130,4 +137,4 @@
 
         window.TikTokConnectModal = { open: open, close: close, setVerifyEnabled: setVerifyEnabled, setStatus: setStatus, verifyButton: verifyBtn };
     })();
-</script>
+</script> *@

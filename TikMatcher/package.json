@@ -2,10 +2,17 @@
   "private": true,
   "scripts": {
     "css:build": "tailwindcss -i ./wwwroot/css/styles.css -o ./wwwroot/css/site.css --minify",
-    "css:watch": "tailwindcss -i ./wwwroot/css/styles.css -o ./wwwroot/css/site.css --watch"
+    "css:watch": "tailwindcss -i ./wwwroot/css/styles.css -o ./wwwroot/css/site.css --watch",
+    
+    "ts:build": "tsc",
+    "ts:watch": "tsc --watch"
+
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.17",
     "tailwindcss": "^4.1.17"
+  },
+  "dependencies": {
+    "typescript": "^7.0.2"
   }
 }
