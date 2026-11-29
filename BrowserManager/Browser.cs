@@ -41,7 +41,7 @@ public class BrowserSession
     }
 
 
-    public async Task StartStreamAsync()
+    public async Task StartStreamAsync(CancellationToken ct)
     {
         if (Interlocked.Exchange(ref StreamStarted, 1) == 1)
             return;
@@ -51,9 +51,10 @@ public class BrowserSession
             StreamCts?.Dispose();
 
             var cts = new CancellationTokenSource();
-            StreamCts = cts;
+            var combinedcts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token, ct);
+            StreamCts = combinedcts;
 
-            _StreamTask = RunStreamAsync(cts.Token);
+            _StreamTask = RunStreamAsync(combinedcts.Token);
 
         }catch(Exception ex)
         {
@@ -62,7 +63,7 @@ public class BrowserSession
 
     }
 
-    public async Task RunStreamAsync(CancellationToken cts)
+    private async Task RunStreamAsync(CancellationToken cts)
     {
         try
         {
@@ -126,7 +127,7 @@ public class BrowserSession
     }
 
 
-    public async IAsyncEnumerable<byte[]> GetSessionFrameStreams([EnumeratorCancellation] CancellationToken cts)
+    private async IAsyncEnumerable<byte[]> GetSessionFrameStreams([EnumeratorCancellation] CancellationToken cts)
     {
 
         while (!cts.IsCancellationRequested)

@@ -2,7 +2,7 @@ namespace TikMatchBrowserManager;
 
 public interface IBrowserManager
 {
-    public  Task<object> GetOrCreateSession(string SessionId, string UserDataDir, string Starturl, string HubUrl);
+    public  Task<object> GetOrCreateSession(string SessionId, string UserDataDir);
     public void AttachConnection(string ConnectionId, string sessionId);
     public object? GetConnectionById(string ConnectionId);
     public object? GetSessionById(string SessionId);

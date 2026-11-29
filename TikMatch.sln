@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileManager", "FileManager\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BrowserManager", "BrowserManager\BrowserManager.csproj", "{C865CA9E-B283-429C-A3FF-2744C0F62880}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SignalRStream", "SignalRStream\SignalRStream.csproj", "{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -139,6 +141,18 @@ Global
 		{C865CA9E-B283-429C-A3FF-2744C0F62880}.Release|x64.Build.0 = Release|Any CPU
 		{C865CA9E-B283-429C-A3FF-2744C0F62880}.Release|x86.ActiveCfg = Release|Any CPU
 		{C865CA9E-B283-429C-A3FF-2744C0F62880}.Release|x86.Build.0 = Release|Any CPU
+		{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}.Debug|x64.Build.0 = Debug|Any CPU
+		{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}.Debug|x86.Build.0 = Debug|Any CPU
+		{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}.Release|x64.ActiveCfg = Release|Any CPU
+		{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}.Release|x64.Build.0 = Release|Any CPU
+		{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}.Release|x86.ActiveCfg = Release|Any CPU
+		{FBE0833D-29A8-4F86-BFBD-311DE4EF653C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

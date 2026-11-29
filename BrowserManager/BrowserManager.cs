@@ -42,7 +42,7 @@ public class BrowserManager : IBrowserManager
         };
     }
 
-    public async Task<object> GetOrCreateSession(string SessionId, string UserDataDir, string Starturl, string HubUrl)
+    public async Task<object> GetOrCreateSession(string SessionId, string UserDataDir)
     {
         if (_Sessions.TryGetValue(SessionId, out var session))
         {

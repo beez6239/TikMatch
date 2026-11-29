@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\factory\factory.csproj" />
+    <ProjectReference Include="..\SignalRStream\SignalRStream.csproj" />
+    
   </ItemGroup>
 
   <ItemGroup>
