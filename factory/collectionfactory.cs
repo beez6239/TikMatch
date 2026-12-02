@@ -11,6 +11,8 @@ using Tikprofileinfo;
 using ContractsTikContent;
 using TikContents;
 using Microsoft.Extensions.Logging;
+using TikMatchBrowserManager;
+using SignaRStream;
 
 namespace CollectionFactory;
 
@@ -22,7 +24,8 @@ public static class Factory
         collection.AddSingleton<ITikCore, TikCore>();
         collection.AddSingleton<ITaskRunner, TaskRunner>();
 
-      
+        collection.AddSingleton<IBrowserManager, BrowserManager>();
+
         //register tele communicator
         collection.AddSingleton<ITeleCommunicator>(sp =>
         {
@@ -60,6 +63,8 @@ public static class Factory
             return new TikContent(apikey.Trim(), httpclientfactory);
 
         });
+
+
 
         return collection;
     }

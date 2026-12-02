@@ -31,14 +31,14 @@ public class BrowserManager : IBrowserManager
             Humanize = true,
             Window = (1270, 720),
             SlowMo = 1.5f,
-            Proxy = new ProxyOptions
-            {
-                Username = "",
-                Password = "",
-                Server = ""
-            },
+            // Proxy = new ProxyOptions
+            // {
+            //     Username = "",
+            //     Password = "",
+            //     Server = ""
+            // },
 
-            PersistentContextPath = ""
+            // PersistentContextPath = ""
         };
     }
 
@@ -54,7 +54,9 @@ public class BrowserManager : IBrowserManager
         }
         _pw ??= await Playwright.CreateAsync();
 
-        var context = await Camoufox.LaunchPersistentContextAsync(_pw, UserDataDir, _options);
+        // var context = await Camoufox.LaunchPersistentContextAsync(_pw, UserDataDir, _options).WaitAsync(TimeSpan.FromSeconds(30));
+
+         var context = await Camoufox.LaunchAsync(_pw, _options).WaitAsync(TimeSpan.FromSeconds(30));
 
         var sessioncts = new CancellationTokenSource();
         var streamcts = new CancellationTokenSource();

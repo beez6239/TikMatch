@@ -4,11 +4,10 @@ using ContractsTikMatchhub;
 using Microsoft.Playwright;
 using Microsoft.AspNetCore.SignalR;
 using TikMatchBrowserManager;
-using System.Runtime.InteropServices;
 
 namespace SignaRStream;
 
-public class StreamHub : Hub<ITikMatchHub>
+public class StreamHub : Hub
 {
     private readonly IBrowserManager _manager; 
     public StreamHub(IBrowserManager manager)
@@ -32,7 +31,7 @@ public class StreamHub : Hub<ITikMatchHub>
     }
 
 
-    public ChannelReader<byte[]> RequestStream(string sessionId, string StartUrl , CancellationToken ct)
+    public ChannelReader<byte[]> RequestStream(string sessionId, string StartUrl)
     {
         var connectionId = Context.ConnectionId;
         if (string.IsNullOrEmpty(sessionId)) throw new ArgumentNullException(sessionId);
@@ -50,14 +49,16 @@ public class StreamHub : Hub<ITikMatchHub>
             var sessionObject = await _manager.GetOrCreateSession(sessionId, string.Empty);
 
 
-            if (sessionObject is BrowserSession session && session is not null)
+            if (sessionObject is BrowserSession session && session.Context is not null)
             {
-                if (session.Page != null)
+                if (session.Page == null)
                 {
+                    session.Page = await session.Context.NewPageAsync();
+                    
                     await session.Page.GotoAsync(StartUrl, new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
                 }
 
-                await session.StartStreamAsync(ct);
+                await session.StartStreamAsync(CancellationToken.None);
 
                 await foreach (var frame in session.SessionFrameChannel.Reader.ReadAllAsync(session.StreamCts!.Token))
                 {

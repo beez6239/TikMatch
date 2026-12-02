@@ -1,4 +1,5 @@
 import { InitTikTokLoginModal } from "./tiktokmodal.js"
+import { InitStreamModal } from "./stream.js"
 
 const connectBtn = document.querySelector<HTMLButtonElement>("#connectBtn");
 
@@ -18,6 +19,9 @@ if (connectBtn) {
         connectiondiv.innerHTML = content.toString();
         var modalsession = InitTikTokLoginModal(connectiondiv);
         modalsession?.open();
+
+        InitStreamModal();
+        
         modalsession?.setStatus("", "loading");
       }
     } catch (err) {

@@ -10,7 +10,9 @@ namespace Browser;
 
 public class BrowserSession
 {
-    public IBrowserContext? Context { get; set; }
+    // public IBrowserContext? Context { get; set; }
+    public IBrowser? Context { get; set; }
+    
     public IPage? Page { get; set; }
     public string SessionId { get; set; } = string.Empty;
     public bool IsConnected { get; set; } = false;
@@ -60,7 +62,6 @@ public class BrowserSession
         {
               Log.Logger.Error($"{ex.ToString}");
         }
-
     }
 
     private async Task RunStreamAsync(CancellationToken cts)
@@ -73,7 +74,6 @@ public class BrowserSession
                     continue;
 
                 await SessionFrameChannel.Writer.WriteAsync(frame, cts);
-
             }
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
@@ -143,11 +143,15 @@ public class BrowserSession
                     continue;
                 }
 
+                await Page.SetViewportSizeAsync(450, 720);
+
                 screenshot = await Page.ScreenshotAsync(new PageScreenshotOptions
                 {
                     Type = ScreenshotType.Jpeg,
-                    FullPage = true,
-                    Quality = 60
+                     
+                    FullPage = false,
+                    Quality = 60,
+                    Scale =  ScreenshotScale.Css
                 });
 
                 if (screenshot.Length == 0 || screenshot == null)

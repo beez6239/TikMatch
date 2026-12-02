@@ -1,0 +1,80 @@
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+export function InitStreamModal() {
+    const container = document.getElementById("tiktok-stream");
+    if (!container) {
+        console.log("container not found");
+        return;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.className = "h-full w-full block";
+    //match the canvas with the container size
+    function resizeContainer() {
+        const rect = container.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        container.replaceChildren(canvas);
+    }
+    resizeContainer();
+    function GetOrCreateSession() {
+        let sessionId = sessionStorage.getItem("sessionId");
+        if (!sessionId) {
+            sessionId = crypto.randomUUID();
+            sessionStorage.setItem("sessionId", sessionId);
+        }
+        return sessionId;
+    }
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/streamhub")
+        .withAutomaticReconnect()
+        .build();
+    function StartStream() {
+        return __awaiter(this, void 0, void 0, function* () {
+            const sessionId = GetOrCreateSession();
+            try {
+                yield connection.start();
+                yield connection.invoke("AddSessionToGroupHub", sessionId);
+                console.log("connected");
+                const stream = connection.stream("RequestStream", sessionId, "https://tiktok.com/login");
+                const ctx = canvas.getContext("2d");
+                stream.subscribe({
+                    next: (frame) => {
+                        const bytes = typeof frame === "string"
+                            ? Uint8Array.from(atob(frame), (character) => character.charCodeAt(0))
+                            : frame;
+                        const blob = new Blob([bytes], { type: "image/jpeg" });
+                        const url = URL.createObjectURL(blob);
+                        const img = new Image();
+                        img.onload = () => {
+                            ctx === null || ctx === void 0 ? void 0 : ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            URL.revokeObjectURL(url);
+                        };
+                        img.onerror = (error) => {
+                            URL.revokeObjectURL(url);
+                            console.error("Failed to decode streamed JPEG frame", error);
+                        };
+                        img.src = url;
+                    },
+                    error: (err) => {
+                        console.error("stream error", err);
+                    },
+                    complete: () => {
+                        console.log("stream complete");
+                    },
+                });
+            }
+            catch (error) {
+                console.error("Failed to start SignalR stream", error);
+            }
+        });
+    }
+    void StartStream();
+}
+//# sourceMappingURL=stream.js.map

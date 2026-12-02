@@ -4,6 +4,8 @@
     <ProjectReference Include="..\TikCore\TikCore.csproj" />
     <ProjectReference Include="..\Contracts\Contracts.csproj" />
     <ProjectReference Include="..\TaskRunner\TaskRunner.csproj" />
+    <ProjectReference Include="..\BrowserManager\BrowserManager.csproj" />
+    <ProjectReference Include="..\SignalRStream\SignalRStream.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -11,7 +13,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

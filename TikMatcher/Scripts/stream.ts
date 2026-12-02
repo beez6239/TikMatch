@@ -1,0 +1,103 @@
+declare const signalR: typeof import("@microsoft/signalr");
+
+export function InitStreamModal() {
+
+  const container = document.getElementById("tiktok-stream") as HTMLDivElement;
+
+  if (!container) {
+    console.log("container not found");
+    return; 
+
+  }
+
+  const canvas = document.createElement("canvas") as HTMLCanvasElement;
+
+  canvas.className = "h-full w-full block";
+
+  //match the canvas with the container size
+
+  function resizeContainer() {
+    const rect = container.getBoundingClientRect() as DOMRect;
+
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+
+    console.log(`width: ${canvas.width}`);
+    console.log(`height: ${canvas.height}`);
+
+    container.replaceChildren(canvas);
+  }
+
+  resizeContainer();
+
+  function GetOrCreateSession(): string {
+    let sessionId = sessionStorage.getItem("sessionId");
+    if (!sessionId) {
+      sessionId = crypto.randomUUID();
+      sessionStorage.setItem("sessionId", sessionId);
+    }
+    return sessionId;
+  }
+
+  const connection = new signalR.HubConnectionBuilder()
+    .withUrl("/streamhub")
+    .withAutomaticReconnect()
+    .build();
+
+  
+    async function StartStream() {
+    const sessionId = GetOrCreateSession();
+
+    try {
+      await connection.start();
+      await connection.invoke("AddSessionToGroupHub", sessionId);
+
+      console.log("connected");
+
+      const stream = connection.stream(
+        "RequestStream",
+        sessionId,
+        "https://tiktok.com/login",
+      );
+
+      const ctx = canvas.getContext("2d");
+
+      stream.subscribe({
+        next: (frame: string | Uint8Array) => {
+          const bytes =
+            typeof frame === "string"
+              ? Uint8Array.from(atob(frame), (character) =>
+                  character.charCodeAt(0),
+                )
+              : frame;
+          const blob = new Blob([bytes], { type: "image/jpeg" });
+          const url = URL.createObjectURL(blob);
+
+          const img = new Image();
+
+          img.onload = () => {
+            ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+          };
+
+          img.onerror = (error) => {
+            URL.revokeObjectURL(url);
+            console.error("Failed to decode streamed JPEG frame", error);
+          };
+
+          img.src = url;
+        },
+        error: (err: object) => {
+          console.error("stream error", err);
+        },
+        complete: () => {
+          console.log("stream complete");
+        },
+      });
+    } catch (error) {
+      console.error("Failed to start SignalR stream", error);
+    }
+  }
+
+  void StartStream();
+}

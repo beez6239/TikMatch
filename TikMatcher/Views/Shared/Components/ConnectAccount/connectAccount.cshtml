@@ -32,6 +32,8 @@
                             </div>
                         </div>
                     </div>
+
+                    
                     <div class="absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-border bg-card/95 px-4 py-3 text-xs">
                         <span class="inline-flex items-center gap-2 text-primary"><span class="h-2 w-2 rounded-full bg-primary"></span>Live stream ready</span>
                         <span class="font-mono text-muted-foreground">450 × 700</span>
@@ -65,76 +67,3 @@
         </footer>
     </section>
 </div>
-
-   @section ConnectModalJs {
-    <script type="module" src="./js/account.js"></script>
- }
-
-@* <script>
-    (function () {
-        var modal = document.getElementById('connect-tiktok-modal');
-        var dialog = modal.querySelector('[role="dialog"]');
-        var verifyBtn = document.getElementById('tiktok-verify');
-        var verifyIcon = document.getElementById('tiktok-verify-icon');
-        var statusIcon = document.getElementById('tiktok-status-icon');
-        var statusText = document.getElementById('tiktok-status-text');
-        var lastFocus = null;
-        var FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-
-        function open() {
-            lastFocus = document.activeElement;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            modal.setAttribute('aria-hidden', 'false');
-            document.body.style.overflow = 'hidden';
-            dialog.focus();
-            modal.dispatchEvent(new CustomEvent('modal:open'));
-        }
-
-        function close() {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            modal.setAttribute('aria-hidden', 'true');
-            document.body.style.overflow = '';
-            if (lastFocus && lastFocus.focus) lastFocus.focus();
-            modal.dispatchEvent(new CustomEvent('modal:close'));
-        }
-
-        function setVerifyEnabled(on) {
-            verifyBtn.disabled = !on;
-            verifyIcon.classList.toggle('hidden', on);
-        }
-
-        function setStatus(text, state) {
-            statusText.textContent = text;
-            var map = {
-                loading: ['lucide:loader-circle', 'animate-spin text-lg text-primary'],
-                success: ['lucide:circle-check', 'text-lg text-primary'],
-                error: ['lucide:circle-alert', 'text-lg text-destructive']
-            };
-            var s = map[state] || map.loading;
-            statusIcon.setAttribute('icon', s[0]);
-            statusIcon.className = s[1];
-        }
-
-        document.addEventListener('click', function (e) {
-            if (e.target.closest('[data-open-modal="connect-tiktok-modal"]')) { open(); return; }
-            if (e.target.closest('#connect-tiktok-modal [data-close-modal]')) { close(); return; }
-            if (e.target === modal) close(); // backdrop click
-        });
-
-        document.addEventListener('keydown', function (e) {
-            if (modal.classList.contains('hidden')) return;
-            if (e.key === 'Escape') { close(); return; }
-            if (e.key === 'Tab') { // keep focus inside the dialog
-                var items = dialog.querySelectorAll(FOCUSABLE);
-                if (!items.length) return;
-                var first = items[0], last = items[items.length - 1];
-                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-            }
-        });
-
-        window.TikTokConnectModal = { open: open, close: close, setVerifyEnabled: setVerifyEnabled, setStatus: setStatus, verifyButton: verifyBtn };
-    })();
-</script> *@
