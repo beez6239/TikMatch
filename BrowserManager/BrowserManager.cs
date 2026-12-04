@@ -54,9 +54,7 @@ public class BrowserManager : IBrowserManager
         }
         _pw ??= await Playwright.CreateAsync();
 
-        // var context = await Camoufox.LaunchPersistentContextAsync(_pw, UserDataDir, _options).WaitAsync(TimeSpan.FromSeconds(30));
-
-         var context = await Camoufox.LaunchAsync(_pw, _options).WaitAsync(TimeSpan.FromSeconds(30));
+        var context = await Camoufox.LaunchPersistentContextAsync(_pw, UserDataDir, _options).WaitAsync(TimeSpan.FromSeconds(30));
 
         var sessioncts = new CancellationTokenSource();
         var streamcts = new CancellationTokenSource();

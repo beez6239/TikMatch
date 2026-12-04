@@ -54,7 +54,7 @@ public class StreamHub : Hub
                 if (session.Page == null)
                 {
                     session.Page = await session.Context.NewPageAsync();
-                    
+
                     await session.Page.GotoAsync(StartUrl, new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
                 }
 
@@ -71,10 +71,9 @@ public class StreamHub : Hub
       return localchannel.Reader;
 
 
-
     }
 
-    public override async Task OnDisconnectedAsync(Exception exception)
+    public override async Task OnDisconnectedAsync(Exception? exception)
     {
         try
         {

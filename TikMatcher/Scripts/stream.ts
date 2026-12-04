@@ -50,6 +50,8 @@ export function InitStreamModal() {
 
     try {
       await connection.start();
+
+      
       await connection.invoke("AddSessionToGroupHub", sessionId);
 
       console.log("connected");

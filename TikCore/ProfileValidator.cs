@@ -21,7 +21,7 @@ public class ProfileValidator : IProfileValidator
         throw new NotImplementedException();
     }
 
-    public Task<bool> ValidateProfileLocationAsync(List<string> allowedLocations)
+    public Task<bool> ValidateProfileLocationAsync(List<string> allowedLocations, string currentlocation)
     {
         throw new NotImplementedException();
     }

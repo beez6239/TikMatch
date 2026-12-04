@@ -3,6 +3,7 @@ using TikMatchEnums;
 
 namespace TikTokDbModels;
 
+
 public class TikTokAccount
 {
     public Guid TikTokAccountId {get;set;} 
@@ -12,10 +13,9 @@ public class TikTokAccount
     public TikTokAccountStatus Status {get;set;} 
     public DateTime CreatedAt {get;set;}
     public DateTime LastCheckedAt {get;set;}
-    
-    
-    public ICollection<AccountDiscovered> DiscoveredAccounts {get;set;} = [];
+    public string? PersistenceDir {get;set;} = string.Empty;
 
+    public ICollection<AccountDiscovered> DiscoveredAccounts {get;set;} = [];
     public ICollection<DeferredSearch> DeferredSearch {get;set;} = [];
 
 }

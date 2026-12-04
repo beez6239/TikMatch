@@ -10,9 +10,7 @@ namespace Browser;
 
 public class BrowserSession
 {
-    // public IBrowserContext? Context { get; set; }
-    public IBrowser? Context { get; set; }
-    
+    public IBrowserContext? Context { get; set; }  
     public IPage? Page { get; set; }
     public string SessionId { get; set; } = string.Empty;
     public bool IsConnected { get; set; } = false;
@@ -118,11 +116,15 @@ public class BrowserSession
         try
         {
             await StopStream();
+            if (Page != null)
+                await Page.Context.DisposeAsync();
+
+
             SessionFrameChannel.Writer.TryComplete();
         }
         catch (Exception ex)
         {
-            Log.Logger.Error($"{ex.ToString}");
+            Log.Logger.Error(ex, "Error while trying to close session with Id {SessionId}", SessionId);
         }
     }
 
@@ -163,15 +165,15 @@ public class BrowserSession
 
             catch (OperationCanceledException)
             {
-                Log.Logger.Warning($"Stream stoppped normally for browser with ID: [{SessionId}] ");
+                Log.Logger.Warning("Stream stoppped normally for browser with ID: {SessionId}", SessionId);
             }
             catch (PlaywrightException ex)
             {
-                Log.Logger.Error($"{ex.ToString}");
+                Log.Logger.Error(ex, "Error while trying to get session frame Id {SessionId}", SessionId);
             }
             catch (Exception ex)
             {
-                Log.Logger.Fatal($"{ex.ToString}");
+                Log.Logger.Fatal(ex, "Error while trying to get session frame Id {SessionId}", SessionId);
             }
 
             yield return screenshot;

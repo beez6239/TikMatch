@@ -2,7 +2,7 @@ namespace TikMatch.Validators;
 
 public interface IProfileValidator
 {
-    Task<bool> ValidateProfileLocationAsync(List<string> allowedLocations);
+    Task<bool> ValidateProfileLocationAsync(List<string> allowedLocations, string currentlocation);
 
     Task<bool> ValidateProfileAgeAsync(int minimumAge); 
 

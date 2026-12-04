@@ -1,18 +1,21 @@
 
-using TikCoreModels;
 namespace TikContracts;
 
 public interface ITikCore
 {
-    public Task<bool> TikSessionLogin(TikLogin tiklogin, string Url, CancellationToken ct);
-    
-    // public Task InitPage();
 
-    public Task<bool> TikSessionLogout(TikLogin tiklogin, CancellationToken ct);
-    public Task<bool> FollowFriend(string Username, CancellationToken ct);
-    public Task<bool> UnFollowFriend(string Username, CancellationToken ct);
-    public Task<bool> SendMessage(string Username, CancellationToken ct);
-    public Task<string> GetSession();
+    public Task<bool> TikSessionLogout(object page, CancellationToken ct);
+
+    public Task<bool> FollowFriend(object page, string Username, CancellationToken ct);
+
+    public Task<bool> VerifyFollow(object page, string Username, CancellationToken ct);
+
+    public Task<bool> UnFollowFriend(object page, string Username, CancellationToken ct);
+
+
+    public Task<string> VerifyLogin(object page, CancellationToken ct);
+
+
 }
 
 
