@@ -1,4 +1,5 @@
 
+using FileModels;
 using TikMatchEnums;
 
 namespace TikTokDbModels;
@@ -17,6 +18,7 @@ public class TikTokAccount
 
     public ICollection<AccountDiscovered> DiscoveredAccounts {get;set;} = [];
     public ICollection<DeferredSearch> DeferredSearch {get;set;} = [];
+    public SystemFile AccountDirectory {get;set;} = new();
 
 }
 

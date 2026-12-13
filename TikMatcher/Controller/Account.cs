@@ -18,7 +18,6 @@ public class AccountController : BaseController
     }
 
     [Route("[action]")]
-    [Route("/")]
     public IActionResult TikTokAccount()
     {
         return View();

@@ -1,0 +1,89 @@
+@{
+    Layout = "~/Views/Shared/_GateLayout.cshtml";
+}
+
+  <div class="grid-bg"></div>
+  <div class="scanlines"></div>
+
+  <div class="terminal-window">
+    <div class="terminal-bar">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span class="terminal-title">SYS :: TIKMATCH_ACCESS</span>
+    </div>
+
+    <div class="terminal-body">
+      <div class="prompt-line"><span>root@0.0.0.0</span>:~$ ./access_automation --interactive</div>
+      <div class="header-text">Gate<span class="blink">_</span></div>
+
+
+        <div class="sub-text">//New account </div>
+        <hr class="divider" />
+
+
+
+        <div class="field-wrap">
+            <label class="field-label" for="username">[ Email ]</label>
+            <span id="INVALID_LOGIN" style="visibility: none; color: red" class="validator-error"></span>
+            <div class="input-wrap">
+                <span class="prefix">&gt;</span>
+                <input class="term-input" id="username" type="text" placeholder="enter email address ..." autocomplete="off"
+                       spellcheck="false" />
+            </div>
+        </div>
+
+
+
+        <div class="field-wrap">
+            <label class="field-label" for="username">[ USERNAME ]</label>
+            <span id="INVALID_LOGIN" style="visibility: none; color: red" class="validator-error"></span>
+            <div class="input-wrap">
+                <span class="prefix">&gt;</span>
+                <input class="term-input" id="username"  type="text"
+            placeholder="enter username..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+      </div>
+
+        <div class="field-wrap">
+        <label class="field-label" for="password">[ Password | <span class="hidden" id="INVALID_LOGIN"></span> ]</label>
+        <div class="input-wrap">
+          <span class="prefix">&gt;</span>
+          <input
+            class="term-input"
+            id="password"
+            type="password"
+            placeholder="Enter password"
+            autocomplete="off"
+          />
+      </div>
+    </div>
+
+
+
+        <div class="field-wrap">
+        <label class="field-label" for="password">[ Confirm Password  | <span class="hidden" id="INVALID_LOGIN"></span> ]</label>
+        <div class="input-wrap">
+          <span class="prefix">&gt;</span>
+          <input
+            class="term-input"
+            id="password"
+            type="password"
+            placeholder="Enter password"
+            autocomplete="off"
+          />
+      </div>
+    </div>
+
+
+
+
+
+    <button class="term-btn" id="proceed">[ ENTER ]</button>
+
+    <div class="status-line" id="status"></div>
+  </div>
+</div>

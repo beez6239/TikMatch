@@ -7,6 +7,7 @@ namespace TaskRunners;
 
 public class TaskRunner : ITaskRunner
 {
+    
     private readonly SemaphoreSlim Lock = new(1, 10);
     private readonly ConcurrentDictionary<Task, object> RunningTask = new();
 
@@ -119,6 +120,4 @@ public class TaskRunner : ITaskRunner
         }
         return default;
     }
-
-
 }

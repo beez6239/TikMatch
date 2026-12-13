@@ -6,6 +6,7 @@
     <ProjectReference Include="..\TaskRunner\TaskRunner.csproj" />
     <ProjectReference Include="..\BrowserManager\BrowserManager.csproj" />
     <ProjectReference Include="..\SignalRStream\SignalRStream.csproj" />
+    <ProjectReference Include="..\Datalayer\Datalayer.csproj" />
   </ItemGroup>
 
   <ItemGroup>

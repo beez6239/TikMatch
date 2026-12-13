@@ -13,6 +13,8 @@ using TikContents;
 using Microsoft.Extensions.Logging;
 using TikMatchBrowserManager;
 using SignaRStream;
+using ContractsRepository;
+using DatalayerRepository;
 
 namespace CollectionFactory;
 
@@ -21,10 +23,19 @@ public static class Factory
 {
     public static IServiceCollection AddMyServices(this IServiceCollection collection)
     {
-        collection.AddSingleton<ITikCore, TikCore>();
+        
+        
+        
+        
+        collection.AddScoped<ITikCore, TikCore>();
+        collection.AddScoped<IRefreshTokenRepo, RefreshTokenRepo>();
+        collection.AddScoped<IDataBaseExecution, DataBaseExecution>();
+
+
         collection.AddSingleton<ITaskRunner, TaskRunner>();
 
         collection.AddSingleton<IBrowserManager, BrowserManager>();
+   
 
         //register tele communicator
         collection.AddSingleton<ITeleCommunicator>(sp =>

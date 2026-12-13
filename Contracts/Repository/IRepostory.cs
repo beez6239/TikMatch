@@ -1,4 +1,5 @@
 
+using ModelsJwtTokem;
 using TikMatchEnums;
 using TikMatchWebDtos;
 using TikTokDbModels;
@@ -81,3 +82,23 @@ public interface IUserLimitOverrideRepo
     public Task<bool> DeleteUserLimitOverride(Guid UserId);
 }
 
+
+
+
+public interface IRefreshTokenRepo
+{
+    public Task<bool> AddRefreshTokenAsync(RefreshToken token);
+    public Task<bool> DeleteRefreshTokenAsync(string Token);
+    public Task<bool> UpdateRefreshTokenAsync(RefreshToken Token);
+    public Task<RefreshToken?> GetRefreshTokenAsync(string Token);
+    public Task<bool> RevokeTokenAsync(string Token);
+
+}
+
+
+
+public interface IDataBaseExecution
+{
+    public Task<T> ExecuteTransactionAsync<T>(Func<Task<T>> function);
+
+}

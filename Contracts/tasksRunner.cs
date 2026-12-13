@@ -9,4 +9,7 @@ public interface ITaskRunner
 
      public  Task<T?> RunTaskWithRetry<T>(Func<Task<T>> task,  TimeSpan delay, CancellationToken cts);
 
+    //public Task<T> ExecuteWithDatabaseTransactionAsync<T>(Func<Task<T>> task);
+
+
 }

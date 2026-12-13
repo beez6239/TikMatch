@@ -3,6 +3,7 @@ using ApplicationDbContextUser;
 using FileModels;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using ModelsJwtTokem;
 using TikTokDbModels;
 
 namespace Datalayer;
@@ -19,8 +20,19 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
    public DbSet<PlanLimit> PlanLimits  {get;set;}
    public DbSet<Subscription> Subscriptions  {get;set;}
    public DbSet<UsagePeriod> UsagePeriods  {get;set;}
-   public DbSet<UserLimitOverride> UserLimitOverrides  {get;set;}
-   public DbSet<SystemFile> SystemFiles {get;set;}
+    public DbSet<UserLimitOverride> UserLimitOverrides { get; set; }
+    public DbSet<SystemFile> AccountFiles { get; set; }
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
+
+
+
+    private const string StarterPlanId = "6159d0b9-77ed-485a-a69b-1038de159048";
+    private const string ProPlanId = "dd04f053-2fcf-4fc2-bd5d-2927eb2d0428";
+    private const string ScalePlanId = "1981183e-9d7c-4aed-b146-a12ef52eec52";
+    private const string EnterprisePlanId = "a8f0ec0a-66e6-4803-8ff2-f34945992a0e";
+
+
+
 
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -67,8 +79,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
         });
 
         builder.Entity<PlanLimit>().HasData(
+    
+    
     new PlanLimit
     {
+        PlanLimitId = Guid.Parse(StarterPlanId),
         Plan = TikMatchEnums.Tier.Starter,
         MaxConnectedAccounts = 1,
         DailyFollowLimit = 40,                // Max safe limit for 1 TikTok account
@@ -79,6 +94,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
     },
     new PlanLimit
     {
+        PlanLimitId = Guid.Parse(ProPlanId),
         Plan = TikMatchEnums.Tier.Pro,
         MaxConnectedAccounts = 3,
         DailyFollowLimit = 120,               // 40 follows/day per account
@@ -89,6 +105,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
     },
     new PlanLimit
     {
+        PlanLimitId = Guid.Parse(ScalePlanId),
         Plan = TikMatchEnums.Tier.Scale,
         MaxConnectedAccounts = 10,
         DailyFollowLimit = 400,               // 40 follows/day per account
@@ -99,6 +116,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
     },
     new PlanLimit
     {
+        PlanLimitId = Guid.Parse(EnterprisePlanId),
         Plan = TikMatchEnums.Tier.Enterprise,
         MaxConnectedAccounts = 30,
         DailyFollowLimit = 1200,              // 40 follows/day per account
@@ -119,17 +137,19 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
        });
 
 
-     builder.Entity<UserLimitOverride>(entity =>
+        builder.Entity<UserLimitOverride>(entity =>
        {
            entity.HasIndex(x => x.UserId).IsUnique();
        });
 
-       builder.Entity<SystemFile>(entity =>
-       {
-           entity.HasOne<TikTokAccount>().WithOne();
-       });
+        builder.Entity<SystemFile>(entity =>
+        {
+            entity.HasKey(x => x.FileId);
+            entity.HasOne<TikTokAccount>().WithOne(x => x.AccountDirectory).IsRequired(false);
+            entity.HasIndex(x => new { x.TypeId });
+        });
 
-       
+
 
     }
 

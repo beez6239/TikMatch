@@ -1,18 +1,65 @@
 
+using System.Text;
+using ApplicationDbContextUser;
 using CollectionFactory;
+using ContractsRepository;
+using Datalayer;
+using DatalayerRepository;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using SignaRStream;
+using TikMatcherServices;
+using TikTokDbModels;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
+
+var configuration = builder.Configuration;
+
+
 builder.Services.AddSignalR(option =>
 {
      option.EnableDetailedErrors = true;
+
 }).AddMessagePackProtocol();
 
 builder.Services.AddMyServices();
+
+builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+builder.Services.AddScoped<IDataBaseExecution, DataBaseExecution>();
+
+var jwt = configuration.GetSection("Jwt") ?? throw new Exception("Authentication config section not found");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(option =>
+{
+    option.TokenValidationParameters = new TokenValidationParameters
+    {
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt["Key"]!)),
+        ValidIssuer = jwt["Issuer"],
+        ValidAudience = jwt["Audience"],
+        ClockSkew = TimeSpan.FromSeconds(30)
+
+    };
+});
+
+builder.Services.AddIdentityCore<ApplicationUser>()
+                .AddRoles<ApplicationRole>()
+                .AddEntityFrameworkStores<ApplicationDbContext>()
+                .AddSignInManager()
+                .AddDefaultTokenProviders();
+
+
+builder.Services.AddDbContext<ApplicationDbContext>(option =>
+{
+     option.UseSqlite(configuration.GetSection("ConnectionStrings")["ConnectionString"]);
+});
+
+
 
 var config = builder.Configuration;
 
@@ -24,9 +71,12 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
 }
+
+
 app.UseStaticFiles();
 
 app.UseAuthentication();
+
 app.UseAuthorization();
 app.MapControllers();
 

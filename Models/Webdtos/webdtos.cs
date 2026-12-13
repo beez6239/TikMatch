@@ -1,10 +1,15 @@
-namespace TikMatchWebDtos; 
+
+using System.ComponentModel.DataAnnotations;
+
+namespace TikMatchWebDtos;
 
 public class TikTokAccountRequest
 {
-    public string UserId {get;set;} = string.Empty;
-    public string TikTokUsername {get;set;} = string.Empty;
+    public string UserId { get; set; } = string.Empty;
+    public string TikTokUsername { get; set; } = string.Empty;
 }
+
+
 
 public class TikTokAccountResponse
 {
@@ -16,5 +21,35 @@ public class TikTokAccountResponse
     public long DiscoveredAccounts { get; set; }
     public long DeferredSearch { get; set; }
 
+}
+
+
+public class LoginDto
+{
+
+    [Required(ErrorMessage = "USERNAME_REQUIRED")]
+    public string Username { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "PASSWORD_REQUIRED")]
+    public string Password { get; set; } = string.Empty;
+
+}
+
+
+
+public class RegisterDto
+{
+
+    [Required(ErrorMessage = "EMAIL_REQUIRED")]
+    public string Email { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "USERNAME_REQUIRED")]
+    public string Username { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "PASSWORD_REQUIRED")]
+    public string Password { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "CONFIRMPASSWORD_REQUIRED")]
+    public string ConfirmPassword { get; set; } = string.Empty;
 }
 
