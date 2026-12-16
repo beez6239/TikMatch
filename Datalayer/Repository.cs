@@ -1,14 +1,11 @@
 
 
-using System.Runtime.Intrinsics.Arm;
 using System.Security.Cryptography;
 using System.Text;
-using System.Transactions;
 using ContractsRepository;
 using Datalayer;
 using Microsoft.EntityFrameworkCore;
 using ModelsJwtTokem;
-using TikMatchWebDtos;
 using TikTokDbModels;
 
 namespace DatalayerRepository;
@@ -62,7 +59,7 @@ public class TikTokAccountRepo : ITikTokAccountRepo
 
 public class DeferredSearchRepo : IDeferredSearchRepo
 {
-    public Task<bool> AddDeferredSearch(TikTokAccountRequest account)
+    public Task<bool> AddDeferredSearch(object account)
     {
         throw new NotImplementedException();
     }
@@ -139,7 +136,7 @@ public class RefreshTokenRepo(ApplicationDbContext dbcontext) : IRefreshTokenRep
         return await _dbcontext.SaveChangesAsync() > 0;
     }
 
-    public async Task<RefreshToken?> GetRefreshTokenAsync(string Token)
+    public async Task<RefreshToken?> GetRefreshTokenAsync(string Token, Guid UserId)
     {
         if (string.IsNullOrEmpty(Token)) return null!;
 
@@ -152,13 +149,17 @@ public class RefreshTokenRepo(ApplicationDbContext dbcontext) : IRefreshTokenRep
 
     }
 
-    public async Task<bool> RevokeTokenAsync(string Token)
+    public async Task<bool> RevokeTokenAsync(string Token, Guid UserId)
     {
         ArgumentException.ThrowIfNullOrEmpty(Token);
 
         var hash = HashToken(Token);
 
-        var rowaffected = await _dbcontext.RefreshTokens.Where(x => x.RefreshTokenHash == hash).ExecuteUpdateAsync(setter => setter.SetProperty(x => x.Revoked, true).SetProperty(x => x.RevokedAt, DateTime.UtcNow));
+        var rowaffected = await _dbcontext.RefreshTokens.Where(x => x.RefreshTokenHash == hash
+                                                                         && x.UserId == UserId)
+                                                        .ExecuteUpdateAsync(setter => setter
+                                                        .SetProperty(x => x.Revoked, true)
+                                                        .SetProperty(x => x.RevokedAt, DateTime.UtcNow));
 
         return rowaffected > 0;
     }
@@ -170,6 +171,7 @@ public class RefreshTokenRepo(ApplicationDbContext dbcontext) : IRefreshTokenRep
         var rowsaffected = await _dbcontext.RefreshTokens.Where(x => x.RefreshTokenHash == Token.RefreshTokenHash).ExecuteUpdateAsync(set =>
 
         set.SetProperty(x => x.Revoked, Token.Revoked)
+
         .SetProperty(x => x.RefreshTokenHash, Token.RefreshTokenHash).SetProperty(x => x.ExpiresAt, Token.ExpiresAt)
         .SetProperty(x => x.RevokedAt, Token.RevokedAt));
 

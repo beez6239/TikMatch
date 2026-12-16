@@ -103,6 +103,8 @@ public class Subscription
     public DateTime CurrentPeriodEnd { get; set; }
     public string? ProviderCustomerId { get; set; }
     public string? ProviderSubscriptionId { get; set; }
+
+
 }
 
 

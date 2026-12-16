@@ -20,6 +20,8 @@ export function InitStreamModal() {
         const rect = container.getBoundingClientRect();
         canvas.width = rect.width;
         canvas.height = rect.height;
+        console.log(`width: ${canvas.width}`);
+        console.log(`height: ${canvas.height}`);
         container.replaceChildren(canvas);
     }
     resizeContainer();

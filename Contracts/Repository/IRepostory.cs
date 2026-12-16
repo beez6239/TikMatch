@@ -1,7 +1,6 @@
 
 using ModelsJwtTokem;
 using TikMatchEnums;
-using TikMatchWebDtos;
 using TikTokDbModels;
 
 namespace ContractsRepository;
@@ -20,7 +19,7 @@ public interface ITikTokAccountRepo
 
 public interface IDeferredSearchRepo
 {
-    public Task<bool> AddDeferredSearch(TikTokAccountRequest account);
+    public Task<bool> AddDeferredSearch(object account);
 
     public Task<bool> UpdateDeferredSearch(object searchitem, Guid AccountId);
 
@@ -90,8 +89,8 @@ public interface IRefreshTokenRepo
     public Task<bool> AddRefreshTokenAsync(RefreshToken token);
     public Task<bool> DeleteRefreshTokenAsync(string Token);
     public Task<bool> UpdateRefreshTokenAsync(RefreshToken Token);
-    public Task<RefreshToken?> GetRefreshTokenAsync(string Token);
-    public Task<bool> RevokeTokenAsync(string Token);
+    public Task<RefreshToken?> GetRefreshTokenAsync(string Token, Guid UserId);
+    public Task<bool> RevokeTokenAsync(string Token, Guid UserId);
 
 }
 

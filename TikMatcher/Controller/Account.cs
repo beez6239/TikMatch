@@ -1,9 +1,11 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TikMatchBaseControllers;
 
 namespace TikMatchAccountControllers;
 
+[Authorize]
 public class AccountController : BaseController
 {
     public AccountController() : base ()

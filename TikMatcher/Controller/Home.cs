@@ -1,17 +1,16 @@
 
 using ApplicationDbContextUser;
-using ContractsRepository;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using ModelsJwtTokem;
 using TikMatchBaseControllers;
 using TikMatchWebDtos;
+using TikMatcher.WebHelpers;
 
 namespace TikMatchAccountControllers;
 
 public class HomeController : BaseController
 {
-
     private readonly IJwtTokenService _tokenService;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signinManager;
@@ -43,11 +42,20 @@ public class HomeController : BaseController
 
         var check = await _signinManager.CheckPasswordSignInAsync(user, login.Password, true);
 
-        if(!check.Succeeded) return Unauthorized();
+        if(check.IsNotAllowed) return StatusCode(StatusCodes.Status403Forbidden);
 
-        return await _tokenService.GenerateTokenAsync(user);
+        if(check.IsLockedOut) return StatusCode(StatusCodes.Status403Forbidden);
+
+         if(!check.Succeeded) return Unauthorized(); 
+
+        var tokenresponse = await _tokenService.GenerateTokenAsync(user);
+
+        Response.Cookies.Append("accessToken", tokenresponse?.AccessToken ?? "", WebHelpers.GetAccessCookieOptions());
 
 
+        Response.Cookies.Append("refreshToken", tokenresponse?.RefreshToken ?? "", WebHelpers.GetRefreshCookieOptions(tokenresponse?.ExpiresAt ?? DateTime.UtcNow.AddDays(7)));
+
+        return RedirectToAction("Dashboard", "DashBoard");
 
     }
 
@@ -62,45 +70,59 @@ public class HomeController : BaseController
 
     [Route("[action]")]
     [HttpPost]
-    public async Task<IActionResult> Register(RegisterDto dto)
+    public async Task<IActionResult> Register([FromBody]RegisterDto dto)
     {
-        if(!ModelState.IsValid) return BadRequest();
+        if (!ModelState.IsValid)
+        {
+            var errors = ModelState.SelectMany(x => x.Value?.Errors ?? []).Select(x => x.ErrorMessage).ToList();
+
+            return BadRequest(errors);
+        }
 
         var user = new ApplicationUser
         {
             Email = dto.Email,
             UserName = dto.Username,
+
         };
+        
 
         var result = await _userManager.CreateAsync(user, dto.Password);
-        if (!result.Succeeded) return BadRequest(result.Errors);
+        
+        if (!result.Succeeded) return BadRequest(result.Errors.Select(x => x.Description).ToList());
 
-         await _userManager.AddToRoleAsync(user, "User");
+        await _userManager.AddToRoleAsync(user, "Creator");
          
-        return Ok();
+        return RedirectToAction("Login");
+
     }
 
 
     [Route("[action]")]
     [HttpPost]
-    public async Task<ActionResult<JwtTokenResponse?>> Refresh()
+    public async Task<ActionResult> Refresh()
     {
 
-        if (!Request.Cookies.TryGetValue("Refresh-Token", out var token)) return Unauthorized();
-          
-        var Isrevoked = await _tokenService.RevokeTokenAsync(token);
+        if (!Request.Cookies.TryGetValue("refreshToken", out var token)) return Unauthorized();
 
-        if(!Isrevoked) return Unauthorized();
+        var Isrevoked = await _tokenService.RevokeTokenAsync(token, CurrentUserId);
+
+        if (!Isrevoked) return Unauthorized();
 
         var user = await _userManager.FindByIdAsync(CurrentUserId.ToString());
 
         if (user is null) return Unauthorized();
 
-        var newtoken =  await _tokenService.GenerateTokenAsync(user);
+        var newtoken = await _tokenService.GenerateTokenAsync(user);
 
-        if(newtoken is null) return BadRequest("Failed to generate refresh token");
-        
-        return newtoken;
+        if (newtoken is null) return BadRequest("Failed to generate refresh token");
+
+        Response.Cookies.Append("accessToken", newtoken?.AccessToken ?? "", WebHelpers.GetAccessCookieOptions());
+
+
+        Response.Cookies.Append("refreshToken", newtoken?.RefreshToken ?? "", WebHelpers.GetRefreshCookieOptions(newtoken?.ExpiresAt ?? DateTime.UtcNow.AddDays(7)));
+
+        return Ok();
 
     }
 }

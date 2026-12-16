@@ -9,15 +9,14 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 import { InitTikTokLoginModal } from "./tiktokmodal.js";
 import { InitStreamModal } from "./stream.js";
+import api from "./api.js";
 const connectBtn = document.querySelector("#connectBtn");
 if (connectBtn) {
     connectBtn.addEventListener("click", (event) => __awaiter(void 0, void 0, void 0, function* () {
         try {
-            const response = yield fetch("/ConnectAccount", { method: "Get" });
-            if (!response.ok)
-                return;
+            const response = yield api.get("/ConnectAccount");
             const connectiondiv = document.querySelector("#connectionmodal");
-            let content = yield response.text();
+            let content = response.data;
             if (!content)
                 return null;
             if (connectiondiv) {

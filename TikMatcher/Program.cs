@@ -4,10 +4,12 @@ using ApplicationDbContextUser;
 using CollectionFactory;
 using ContractsRepository;
 using Datalayer;
+using DataLayer.Seeders;
 using DatalayerRepository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using SignaRStream;
@@ -45,6 +47,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         ClockSkew = TimeSpan.FromSeconds(30)
 
     };
+
+
+    option.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            if (context.Request.Cookies.TryGetValue("accessToken", out var a))
+                context.Token = a;
+
+            return Task.CompletedTask;
+        }
+    };
+
 });
 
 builder.Services.AddIdentityCore<ApplicationUser>()
@@ -66,10 +81,20 @@ var config = builder.Configuration;
 Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(config).CreateLogger();
 
 var app = builder.Build();
+app.UseHsts();
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseHsts();
+    // app.UseHsts();
+}
+
+
+using (var scope = app.Services.CreateScope())
+{
+    var seeder = scope.ServiceProvider.GetRequiredService<StartupDataSeeder>();
+
+    await seeder.SeedRolesAsync();
+
 }
 
 

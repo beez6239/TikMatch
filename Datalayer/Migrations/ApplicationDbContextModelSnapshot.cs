@@ -63,7 +63,7 @@ namespace Datalayer.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("SubscriptionId")
+                    b.Property<Guid?>("SubscriptionId")
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("TwoFactorEnabled")
@@ -594,9 +594,7 @@ namespace Datalayer.Migrations
                 {
                     b.HasOne("TikTokDbModels.Subscription", "Subscription")
                         .WithMany()
-                        .HasForeignKey("SubscriptionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SubscriptionId");
 
                     b.Navigation("Subscription");
                 });
@@ -666,6 +664,15 @@ namespace Datalayer.Migrations
                     b.HasOne("TikTokDbModels.TikTokAccount", null)
                         .WithMany("DeferredSearch")
                         .HasForeignKey("TikTokAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TikTokDbModels.Subscription", b =>
+                {
+                    b.HasOne("ApplicationDbContextUser.ApplicationUser", null)
+                        .WithOne()
+                        .HasForeignKey("TikTokDbModels.Subscription", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -15,6 +15,7 @@ using TikMatchBrowserManager;
 using SignaRStream;
 using ContractsRepository;
 using DatalayerRepository;
+using DataLayer.Seeders;
 
 namespace CollectionFactory;
 
@@ -30,6 +31,7 @@ public static class Factory
         collection.AddScoped<ITikCore, TikCore>();
         collection.AddScoped<IRefreshTokenRepo, RefreshTokenRepo>();
         collection.AddScoped<IDataBaseExecution, DataBaseExecution>();
+        collection.AddScoped<StartupDataSeeder>();
 
 
         collection.AddSingleton<ITaskRunner, TaskRunner>();

@@ -14,7 +14,7 @@ public class DashBoardController : BaseController
 
     [Route("[action]")]
 
-    public IActionResult Home()
+    public IActionResult DashBoard()
     {
         return View();
     }

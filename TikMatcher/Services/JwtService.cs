@@ -20,13 +20,13 @@ public class JwtTokenService : IJwtTokenService
     private readonly IRefreshTokenRepo _tokenrepo;
     private readonly IDataBaseExecution _databaseExecution;
 
-    private readonly UserManager<ApplicationUser> _users;
+    private readonly UserManager<ApplicationUser> _usermanager;
 
     public JwtTokenService(IConfiguration configuration, IDataBaseExecution databaseExecution, IRefreshTokenRepo tokenrepo, UserManager<ApplicationUser> users)
     {
         _configuration = configuration;
         _tokenrepo = tokenrepo;
-        _users = users;
+        _usermanager = users;
         _databaseExecution = databaseExecution;
     }
 
@@ -49,7 +49,7 @@ public class JwtTokenService : IJwtTokenService
                     new("Email", user.Email ?? ""),
                 };
 
-                foreach (var role in await _users.GetRolesAsync(user))
+                foreach (var role in await _usermanager.GetRolesAsync(user))
                     claims.Add(new Claim("role", role));
 
                 //generate key 
@@ -67,8 +67,8 @@ public class JwtTokenService : IJwtTokenService
 
 
                 string refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
-
-
+    
+            
                 await _tokenrepo.AddRefreshTokenAsync(new RefreshToken
                 {
                     ExpiresAt = DateTime.UtcNow.AddDays(jwt.GetValue<int>("RefreshTokenDays")),
@@ -97,15 +97,23 @@ public class JwtTokenService : IJwtTokenService
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Token)));
     }
 
-    public async Task<bool> RevokeTokenAsync(string Token)
+    public async Task<bool> RevokeTokenAsync(string Token, Guid UserId)
     {
         return await _databaseExecution.ExecuteTransactionAsync(async () =>
         {
-            var IsRevoked = await _tokenrepo.RevokeTokenAsync(Token);
+            try
+            {
+                var IsRevoked = await _tokenrepo.RevokeTokenAsync(Token, UserId);
 
-            if (!IsRevoked) throw new SecurityException("Token not found or already revoked");
+                if(!IsRevoked) throw new SecurityException("Token not found or already revoked");
 
-            return IsRevoked;
+                return IsRevoked;
+
+            }
+            catch (Exception)
+            {
+                return false;
+            }
             
         });
 

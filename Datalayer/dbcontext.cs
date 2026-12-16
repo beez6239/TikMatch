@@ -128,13 +128,16 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, Applicati
 );
 
 
-      builder.Entity<Subscription>(entity =>
-       {
-           entity.HasIndex(x => x.UserId).IsUnique();
-           entity.HasIndex(x => x.Status);
-           entity.HasIndex(x => new { x.CurrentPeriodEnd, x.CurrentPeriodStart });
+        builder.Entity<Subscription>(entity =>
+         {
+             entity.HasIndex(x => x.UserId).IsUnique();
 
-       });
+             entity.HasOne<ApplicationUser>().WithOne().HasForeignKey<Subscription>(x => x.UserId).IsRequired();
+
+             entity.HasIndex(x => x.Status);
+             entity.HasIndex(x => new { x.CurrentPeriodEnd, x.CurrentPeriodStart });
+
+         });
 
 
         builder.Entity<UserLimitOverride>(entity =>

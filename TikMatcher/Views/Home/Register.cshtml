@@ -10,12 +10,12 @@
       <div class="dot dot-r"></div>
       <div class="dot dot-y"></div>
       <div class="dot dot-g"></div>
-      <span class="terminal-title">SYS :: TIKMATCH_ACCESS</span>
+      <span class="terminal-title">SYS :: TIKMATCH_ACCESS </span>
     </div>
 
     <div class="terminal-body">
-      <div class="prompt-line"><span>root@0.0.0.0</span>:~$ ./access_automation --interactive</div>
-      <div class="header-text">Gate<span class="blink">_</span></div>
+      <div class="prompt-line"><span>root@0.0.0.0</span>:~$ ./create_automation --interactive</div>
+      <div class="header-text">Sign up<span class="blink">_</span></div>
 
 
         <div class="sub-text">//New account </div>
@@ -24,11 +24,12 @@
 
 
         <div class="field-wrap">
-            <label class="field-label" for="username">[ Email ]</label>
-            <span id="INVALID_LOGIN" style="visibility: none; color: red" class="validator-error"></span>
+        
+          <label class="field-label"  for="Email">[ Email | <span style="visibility: none; color: red" class="errorspan hidden" id="EMAIL_REQUIRED">Email required </span> ]</label>
+
             <div class="input-wrap">
                 <span class="prefix">&gt;</span>
-                <input class="term-input" id="username" type="text" placeholder="enter email address ..." autocomplete="off"
+                <input class="term-input" id="email" type="text" placeholder="enter email address ..." autocomplete="off"
                        spellcheck="false" />
             </div>
         </div>
@@ -36,8 +37,9 @@
 
 
         <div class="field-wrap">
-            <label class="field-label" for="username">[ USERNAME ]</label>
-            <span id="INVALID_LOGIN" style="visibility: none; color: red" class="validator-error"></span>
+
+             <label class="field-label" for="Username">[ Username | <span style="visibility: none; color: red" class="errorspan hidden" id="USERNAME_REQUIRED">Username required </span> ]</label>
+
             <div class="input-wrap">
                 <span class="prefix">&gt;</span>
                 <input class="term-input" id="username"  type="text"
@@ -49,7 +51,7 @@
       </div>
 
         <div class="field-wrap">
-        <label class="field-label" for="password">[ Password | <span class="hidden" id="INVALID_LOGIN"></span> ]</label>
+        <label class="field-label" for="password">[ Password | <span style="visibility: none; color: red" class="errorspan hidden" id="PASSWORD_REQUIRED">Password required </span> ]</label>
         <div class="input-wrap">
           <span class="prefix">&gt;</span>
           <input
@@ -65,12 +67,13 @@
 
 
         <div class="field-wrap">
-        <label class="field-label" for="password">[ Confirm Password  | <span class="hidden" id="INVALID_LOGIN"></span> ]</label>
+        <label class="field-label" for="confirmpassword">[ Confirm Password  | <span style="visibility: none; color: red" class="errorspan hidden" id="CONFIRMPASSWORD_REQUIRED">Confirm Password required</span> ]</label>
+
         <div class="input-wrap">
           <span class="prefix">&gt;</span>
           <input
             class="term-input"
-            id="password"
+            id="confirmpassword"
             type="password"
             placeholder="Enter password"
             autocomplete="off"
@@ -82,7 +85,7 @@
 
 
 
-    <button class="term-btn" id="proceed">[ ENTER ]</button>
+    <button class="term-btn" id="proceedbtn">[ ENTER ]</button>
 
     <div class="status-line" id="status"></div>
   </div>

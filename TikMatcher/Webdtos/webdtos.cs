@@ -1,5 +1,6 @@
 
 using System.ComponentModel.DataAnnotations;
+using TikMatcher.CustomValidators;
 
 namespace TikMatchWebDtos;
 
@@ -50,6 +51,8 @@ public class RegisterDto
     public string Password { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "CONFIRMPASSWORD_REQUIRED")]
+
+    [ConfirmPasswordValidator("Password")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }
 
