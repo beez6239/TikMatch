@@ -1,6 +1,7 @@
 declare const axios : typeof import('axios').default
 
-import api from "./api.js";
+import { Axios, AxiosResponse } from "axios";
+import api, { SendRequest } from "./api.js";
 import { DisplayErrors } from "./error.js";
 
 type RegisterData = {
@@ -8,6 +9,11 @@ type RegisterData = {
   Username: string | null;
   Password: string | null;
   ConfirmPassword: string | null;
+};
+
+type LoginData = {
+  Email: string | null;
+  Password: string | null;
 };
 
 function GetRegistationData(): RegisterData | null {
@@ -29,24 +35,32 @@ function GetRegistationData(): RegisterData | null {
   return formdata;
 }
 
+
+
+function GetLoginData(): LoginData | null {
+
+  const username = document.getElementById("loginusername") as HTMLInputElement;
+  const password = document.getElementById("loginpassword") as HTMLInputElement;
+
+
+  var formdata: LoginData | null;
+  formdata = {
+    Email: username.value,
+    Password: password.value,
+  };
+
+  return formdata;
+}
+
+
+
 const proceedbtn = document.getElementById("proceedbtn") as HTMLButtonElement;
 
 if (proceedbtn) {
   proceedbtn.addEventListener("click", async (event: MouseEvent) => {
     const formdata = GetRegistationData();
-
-    try {
-      const response = await api.post("/register", formdata);
-
-    } catch (RequestError) {
-      if(axios.isAxiosError(RequestError))
-      {
-          DisplayErrors(RequestError.response?.data || RequestError.message);
-      }else 
-      {
-         console.log('unexpected error', RequestError);
-      }
-      
-    }
+     var sendreq = new SendRequest();
+     sendreq.ProcessPostRequest<RegisterData, AxiosResponse>(formdata, proceedbtn, "/register" );
+     
   });
 }

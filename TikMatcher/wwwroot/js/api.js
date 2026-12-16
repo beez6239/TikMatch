@@ -7,16 +7,14 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
+import { HideLoader, ShowLoader } from "./loader.js";
+import { DisplayErrors } from "./error.js";
 const api = axios.create({
     baseURL: 'https://localhost:7196',
     timeout: 30000,
     withCredentials: true,
     headers: { 'Content-Type': 'application/json' }
 });
-// api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-//      config.headers.set()
-//     return config;
-// });
 api.interceptors.response.use((response) => response, (error) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     const originalrequest = error.config;
@@ -34,4 +32,29 @@ api.interceptors.response.use((response) => response, (error) => __awaiter(void 
     return Promise.reject(error);
 }));
 export default api;
+export class SendRequest {
+    ProcessPostRequest(item, button, endpoint) {
+        return __awaiter(this, void 0, void 0, function* () {
+            var _a;
+            const text = button.innerHTML;
+            try {
+                ShowLoader(button);
+                const response = yield api.post(`${endpoint}`, item);
+                return response;
+            }
+            catch (requestError) {
+                if (axios.isAxiosError(requestError)) {
+                    DisplayErrors(((_a = requestError.response) === null || _a === void 0 ? void 0 : _a.data) || requestError.message);
+                }
+                else {
+                    console.log('unexpected error', requestError);
+                }
+                return null;
+            }
+            finally {
+                HideLoader(button, text);
+            }
+        });
+    }
+}
 //# sourceMappingURL=api.js.map

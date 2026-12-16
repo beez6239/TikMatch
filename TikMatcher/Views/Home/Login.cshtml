@@ -22,13 +22,14 @@
       <hr class="divider" />
 
       <div class="field-wrap">
-        <label class="field-label" for="username">[ USERNAME ]</label>
-        <span id="INVALID_LOGIN" style="visibility: none; color: red" class="validator-error"></span>
+
+         <label class="field-label"  for="Username">[ Username | <span style="visibility: none; color: red" class="errorspan hidden" id="USERNAME_REQUIRED">Username/Email required </span> ]</label>
+
         <div class="input-wrap">
           <span class="prefix">&gt;</span>
           <input
             class="term-input"
-            id="username"
+            id="loginusername"
             type="text"
             placeholder="enter username..."
             autocomplete="off"
@@ -38,12 +39,17 @@
       </div>
 
         <div class="field-wrap">
-        <label class="field-label" for="password">[ Password | <span class="hidden" id="INVALID_LOGIN"></span> ]</label>
+
+
+
+         <label class="field-label"  for="Password">[ Password | <span style="visibility: none; color: red" class="errorspan hidden" id="PASSWORD_REQUIRED">Password required </span> ]</label>
+
+
         <div class="input-wrap">
           <span class="prefix">&gt;</span>
           <input
             class="term-input"
-            id="password"
+            id="loginpassword"
             type="password"
             placeholder="Enter password"
             autocomplete="off"
@@ -51,7 +57,7 @@
       </div>
     </div>
 
-    <button class="term-btn" id="proceed">[ ENTER ]</button>
+    <button class="term-btn" id="loginproceedbtn">[ ENTER ]</button>
     <div class="status-line" id="status"></div>
   </div>
 </div>

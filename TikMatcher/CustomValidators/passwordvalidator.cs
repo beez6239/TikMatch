@@ -20,7 +20,7 @@ public class ConfirmPasswordValidator : ValidationAttribute
         
         if (string.IsNullOrEmpty(confirmpassword)) return new ValidationResult("ConfirmPassword field can't be empty");
 
-        if (!string.Equals(password, confirmpassword)) return new ValidationResult("Passwords do not match");
+        if (!string.Equals(password, confirmpassword)) return new ValidationResult("PASSWORD_NOTMATCH");
 
         return ValidationResult.Success;
     }

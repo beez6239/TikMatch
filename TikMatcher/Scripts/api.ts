@@ -1,6 +1,8 @@
 declare const axios: typeof import("axios").default;
 
 import type { InternalAxiosRequestConfig, AxiosResponse, AxiosError } from "axios";
+import { HideLoader, ShowLoader } from "./loader.js";
+import { DisplayErrors } from "./error.js";
 
 interface CustomAxiosConfig extends InternalAxiosRequestConfig
 {
@@ -15,10 +17,7 @@ const api = axios.create({
 });
 
 
-// api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-//      config.headers.set()
-//     return config;
-// });
+
 
 api.interceptors.response.use((response: AxiosResponse) => response , async (error: AxiosError) => {
 
@@ -47,3 +46,33 @@ api.interceptors.response.use((response: AxiosResponse) => response , async (err
 });
 
 export default api;
+
+
+export class SendRequest {
+  async ProcessPostRequest<TRequest, TResponse = any>(
+    item: TRequest | any,
+    button: HTMLButtonElement,
+    endpoint: string,
+  ): Promise<AxiosResponse<TResponse> | null> {
+    const text = button.innerHTML;
+
+    try {
+      ShowLoader(button);
+      const response = await api.post(`${endpoint}`, item);
+      return response;
+    } catch (requestError) {
+        if(axios.isAxiosError(requestError))
+        {
+             DisplayErrors(requestError.response?.data || requestError.message);
+        }else 
+        {
+            console.log('unexpected error', requestError);
+        }
+        
+        return null;
+
+    } finally {
+      HideLoader(button, text);
+    }
+  }
+}
