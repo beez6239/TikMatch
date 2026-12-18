@@ -12,7 +12,7 @@ type RegisterData = {
 };
 
 type LoginData = {
-  Email: string | null;
+  Username: string | null;
   Password: string | null;
 };
 
@@ -45,7 +45,7 @@ function GetLoginData(): LoginData | null {
 
   var formdata: LoginData | null;
   formdata = {
-    Email: username.value,
+    Username: username.value,
     Password: password.value,
   };
 
@@ -53,14 +53,29 @@ function GetLoginData(): LoginData | null {
 }
 
 
-
+//registration
 const proceedbtn = document.getElementById("proceedbtn") as HTMLButtonElement;
+
+//login 
+const loginproceedbtn = document.getElementById("loginproceedbtn") as HTMLButtonElement;
+
+ var sendreq = new SendRequest();
 
 if (proceedbtn) {
   proceedbtn.addEventListener("click", async (event: MouseEvent) => {
     const formdata = GetRegistationData();
-     var sendreq = new SendRequest();
-     sendreq.ProcessPostRequest<RegisterData, AxiosResponse>(formdata, proceedbtn, "/register" );
+     var response = await sendreq.ProcessPostRequest<RegisterData, AxiosResponse>(formdata, proceedbtn, "/register" );
+     if(response && response != undefined)
+         window.location.href = `${response?.data}`;
+     
+  });
+}else if(loginproceedbtn)
+{
+    loginproceedbtn.addEventListener("click", async (event: MouseEvent) => {
+    const formdata = GetLoginData();
+    var response = await sendreq.ProcessPostRequest<LoginData, AxiosResponse>(formdata, loginproceedbtn, "/login" );
+     if(response && response != undefined)
+     window.location.href = `${response?.data}`;
      
   });
 }

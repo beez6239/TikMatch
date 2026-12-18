@@ -14,7 +14,9 @@ using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using SignaRStream;
 using TikMatcherServices;
+using TikMatchWebViewService;
 using TikTokDbModels;
+using WevViewServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +36,7 @@ builder.Services.AddMyServices();
 
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IDataBaseExecution, DataBaseExecution>();
+builder.Services.AddScoped<IWebViewService, WebViewService>();
 
 var jwt = configuration.GetSection("Jwt") ?? throw new Exception("Authentication config section not found");
 
@@ -57,8 +60,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
                 context.Token = a;
 
             return Task.CompletedTask;
-        }
+        },
+         OnChallenge = context =>
+         {
+              context.HandleResponse();
+              context.Response.Redirect("/login");
+              return Task.CompletedTask; 
+         }
+
+
     };
+
+
+
 
 });
 
@@ -99,10 +113,10 @@ using (var scope = app.Services.CreateScope())
 
 
 app.UseStaticFiles();
-
+app.UseCors();
 app.UseAuthentication();
-
 app.UseAuthorization();
+
 app.MapControllers();
 
 app.MapHub<StreamHub>("/streamhub");

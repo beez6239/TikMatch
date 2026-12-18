@@ -16,6 +16,7 @@ using SignaRStream;
 using ContractsRepository;
 using DatalayerRepository;
 using DataLayer.Seeders;
+using WevViewServices;
 
 namespace CollectionFactory;
 

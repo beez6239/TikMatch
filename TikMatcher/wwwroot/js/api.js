@@ -8,7 +8,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 import { HideLoader, ShowLoader } from "./loader.js";
-import { DisplayErrors } from "./error.js";
+import { ClearErrors, DisplayErrors } from "./error.js";
 const api = axios.create({
     baseURL: 'https://localhost:7196',
     timeout: 30000,
@@ -17,8 +17,11 @@ const api = axios.create({
 });
 api.interceptors.response.use((response) => response, (error) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
+    var _b;
     const originalrequest = error.config;
-    if (((_a = error.response) === null || _a === void 0 ? void 0 : _a.status) == 401 && originalrequest && originalrequest && !originalrequest._retry) {
+    const url = (_b = originalrequest.url) !== null && _b !== void 0 ? _b : '';
+    const isAuthPath = url.includes('/login') || url.includes('/refresh');
+    if (((_a = error.response) === null || _a === void 0 ? void 0 : _a.status) == 401 && originalrequest && !isAuthPath && originalrequest && !originalrequest._retry) {
         originalrequest._retry = true;
         try {
             yield axios.post('https://localhost:7169', {}, { withCredentials: true });
@@ -39,6 +42,7 @@ export class SendRequest {
             const text = button.innerHTML;
             try {
                 ShowLoader(button);
+                ClearErrors();
                 const response = yield api.post(`${endpoint}`, item);
                 return response;
             }

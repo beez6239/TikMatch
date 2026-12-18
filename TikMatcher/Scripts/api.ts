@@ -2,11 +2,12 @@ declare const axios: typeof import("axios").default;
 
 import type { InternalAxiosRequestConfig, AxiosResponse, AxiosError } from "axios";
 import { HideLoader, ShowLoader } from "./loader.js";
-import { DisplayErrors } from "./error.js";
+import { ClearErrors, DisplayErrors } from "./error.js";
 
 interface CustomAxiosConfig extends InternalAxiosRequestConfig
 {
     _retry?: boolean
+    _redirectUrl : string
 }
 
 const api = axios.create({
@@ -22,8 +23,12 @@ const api = axios.create({
 api.interceptors.response.use((response: AxiosResponse) => response , async (error: AxiosError) => {
 
      const originalrequest = error.config as CustomAxiosConfig;
+
+     const url = originalrequest.url ?? '';
+     const isAuthPath = url.includes('/login') || url.includes('/refresh');
      
-     if(error.response?.status == 401 && originalrequest && originalrequest && !originalrequest._retry)
+     
+     if(error.response?.status == 401 && originalrequest && !isAuthPath && originalrequest && !originalrequest._retry)
      {
          originalrequest._retry = true;
 
@@ -35,8 +40,8 @@ api.interceptors.response.use((response: AxiosResponse) => response , async (err
 
          }catch(RequestError)
          {
-            window.location.href = '/login'; 
-
+           window.location.href = '/login'; 
+          
             return Promise.reject(RequestError);
          }
      }
@@ -58,12 +63,14 @@ export class SendRequest {
 
     try {
       ShowLoader(button);
+      ClearErrors();
       const response = await api.post(`${endpoint}`, item);
       return response;
     } catch (requestError) {
         if(axios.isAxiosError(requestError))
         {
              DisplayErrors(requestError.response?.data || requestError.message);
+      
         }else 
         {
             console.log('unexpected error', requestError);
@@ -72,7 +79,7 @@ export class SendRequest {
         return null;
 
     } finally {
-      HideLoader(button, text);
+      HideLoader(button, text); 
     }
   }
 }

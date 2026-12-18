@@ -32,30 +32,34 @@ public class HomeController : BaseController
 
     [Route("[action]")]
     [HttpPost]
-    public async Task<ActionResult<JwtTokenResponse?>> Login(LoginDto login, string? ReturnUrl)
+    public async Task<ActionResult<string?>> Login([FromBody]LoginDto login, string? ReturnUrl)
     {
-        if(!ModelState.IsValid) return BadRequest();
+        if (!ModelState.IsValid)
+        {
+            var errors = ModelState.SelectMany(x => x.Value?.Errors ?? []).Select(x => x.ErrorMessage).ToList();
+
+            return BadRequest(errors);
+        }
 
         var user = await _userManager.FindByNameAsync(login.Username);
-        
-        if(user is null) return Unauthorized();
+
+        if (user is null) return Unauthorized("UNAUTHORIZED");
 
         var check = await _signinManager.CheckPasswordSignInAsync(user, login.Password, true);
 
-        if(check.IsNotAllowed) return StatusCode(StatusCodes.Status403Forbidden);
+        if (check.IsNotAllowed) return StatusCode(StatusCodes.Status403Forbidden);
 
-        if(check.IsLockedOut) return StatusCode(StatusCodes.Status403Forbidden);
+        if (check.IsLockedOut) return StatusCode(StatusCodes.Status403Forbidden);
 
-         if(!check.Succeeded) return Unauthorized(); 
+        if (!check.Succeeded) return Unauthorized("UNAUTHORIZED");
 
         var tokenresponse = await _tokenService.GenerateTokenAsync(user);
 
         Response.Cookies.Append("accessToken", tokenresponse?.AccessToken ?? "", WebHelpers.GetAccessCookieOptions());
 
-
         Response.Cookies.Append("refreshToken", tokenresponse?.RefreshToken ?? "", WebHelpers.GetRefreshCookieOptions(tokenresponse?.ExpiresAt ?? DateTime.UtcNow.AddDays(7)));
 
-        return RedirectToAction("Dashboard", "DashBoard");
+        return Url.Action("Dashboard", "DashBoard");
 
     }
 
@@ -70,9 +74,9 @@ public class HomeController : BaseController
 
     [Route("[action]")]
     [HttpPost]
-    public async Task<IActionResult> Register([FromBody]RegisterDto dto)
+    public async Task<ActionResult<string?>> Register([FromBody]RegisterDto dto)
     {
-        if (!ModelState.IsValid)
+        if(!ModelState.IsValid)
         {
             var errors = ModelState.SelectMany(x => x.Value?.Errors ?? []).Select(x => x.ErrorMessage).ToList();
 
@@ -86,14 +90,13 @@ public class HomeController : BaseController
 
         };
         
-
         var result = await _userManager.CreateAsync(user, dto.Password);
         
         if (!result.Succeeded) return BadRequest(result.Errors.Select(x => x.Description).ToList());
 
         await _userManager.AddToRoleAsync(user, "Creator");
          
-        return RedirectToAction("Login");
+        return Url.Action("Login");
 
     }
 

@@ -42,9 +42,12 @@ public class RegisterDto
 {
 
     [Required(ErrorMessage = "EMAIL_REQUIRED")]
+
+    [EmailValidator]
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "USERNAME_REQUIRED")]
+    [UsernameValidator]
     public string Username { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "PASSWORD_REQUIRED")]
@@ -54,5 +57,7 @@ public class RegisterDto
 
     [ConfirmPasswordValidator("Password")]
     public string ConfirmPassword { get; set; } = string.Empty;
+
+    
 }
 
