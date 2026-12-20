@@ -4,17 +4,21 @@ using ContractsTikMatchhub;
 using Microsoft.Playwright;
 using Microsoft.AspNetCore.SignalR;
 using TikMatchBrowserManager;
+using Serilog;
+using ContractsTasksRunner;
 
 namespace SignaRStream;
 
 public class StreamHub : Hub
 {
-    private readonly IBrowserManager _manager; 
-    public StreamHub(IBrowserManager manager)
+    private readonly IBrowserManager _manager;
+    private readonly ITaskRunner _runner;
+    public StreamHub(IBrowserManager manager, ITaskRunner runner)
     {
-      _manager = manager; 
+        _manager = manager;
+        _runner = runner;
     }
-    
+
     public async Task AddSessionToGroupHub(string sessionId)
     {
         await Groups.AddToGroupAsync(Context.ConnectionId, sessionId);
@@ -53,12 +57,25 @@ public class StreamHub : Hub
             {
                 if (session.Page == null)
                 {
-                    session.Page = await session.Context.NewPageAsync();
 
-                    await session.Page.GotoAsync(StartUrl, new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
+                    await _runner.RunTaskWithRetry<IResponse?>(async () =>
+                    {
+                        if(session.Page != null)
+                        {
+                            await session.Page.CloseAsync();
+                        }
+                        session.Page = await session.Context.NewPageAsync();
+
+                        return await session.Page.GotoAsync(StartUrl, new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
+
+                    }, TimeSpan.FromSeconds(5), session?.StreamCts?.Token ?? CancellationToken.None);
+
+                    await session!.StartStreamAsync(CancellationToken.None);
+
+
                 }
 
-                await session.StartStreamAsync(CancellationToken.None);
+
 
                 await foreach (var frame in session.SessionFrameChannel.Reader.ReadAllAsync(session.StreamCts!.Token))
                 {
@@ -70,6 +87,26 @@ public class StreamHub : Hub
 
       return localchannel.Reader;
 
+
+    }
+
+    public async Task CreatorClick(int x, int y)
+    {
+        try
+        {
+            var con = _manager.GetConnectionById(Context.ConnectionId);
+            
+            if (con is BrowserSession session)
+            {
+                if (session.Page == null) return;
+                await session.Page.Mouse.ClickAsync(x, y);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to process click event for {0}", Context.ConnectionId);
+        }
 
     }
 

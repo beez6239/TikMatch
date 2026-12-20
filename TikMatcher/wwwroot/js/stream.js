@@ -71,6 +71,22 @@ export function InitStreamModal() {
                         console.log("stream complete");
                     },
                 });
+                document.addEventListener('input', (e) => {
+                    const value = e.target.value;
+                    if (!value)
+                        return;
+                    connection.invoke("CreatorClick", e);
+                });
+                document.addEventListener('click', (e) => {
+                    var rect = container.getBoundingClientRect();
+                    //get initial box height & width 
+                    const clientheight = container.clientHeight;
+                    const clientwidth = container.clientWidth;
+                    //get coords
+                    const x = Math.round((e.clientX - rect.left / rect.width) * clientwidth);
+                    const y = Math.round((e.clientY - rect.top / rect.height) * clientheight);
+                    connection.invoke("CreatorType", x, y);
+                });
             }
             catch (error) {
                 console.error("Failed to start SignalR stream", error);
