@@ -1,6 +1,7 @@
 declare const axios: typeof import("axios").default;
 
 import type { InternalAxiosRequestConfig, AxiosResponse, AxiosError } from "axios";
+
 import { HideLoader, ShowLoader } from "./loader.js";
 import { ClearErrors, DisplayErrors } from "./error.js";
 

@@ -1,7 +1,7 @@
 
 namespace TikMatchWebDtos;
 
-public class ProfileWebDto
+public class ProfileWebViewDto
 {
     public UserProfileDto User { get; set; } = new();
 
@@ -14,6 +14,14 @@ public class ProfileWebDto
     public UserPreferencesDto Preferences { get; set; } = new();
 
     public AccountActionsDto AccountActions { get; set; } = new();
+}
+
+
+public class AccountsWebViewDto
+{
+     
+     public string TotalConnectedAccounts {get;set;} = string.Empty;
+     public List<ConnectedAccountDto> ConnectedAccounts { get; set; } = new();
 }
 
 

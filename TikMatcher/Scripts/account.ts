@@ -1,3 +1,5 @@
+declare const axios : typeof import('axios').default
+
 import { InitTikTokLoginModal } from "./tiktokmodal.js"
 import { InitStreamModal } from "./stream.js"
 import api from "./api.js"; 

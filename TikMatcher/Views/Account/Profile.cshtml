@@ -1,4 +1,4 @@
-@model ProfileWebDto
+@model ProfileWebViewDto
 
 <main class="flex-1 p-5 md:p-8">
   <header>
@@ -10,7 +10,7 @@
   <section class="mt-7 grid gap-6 xl:grid-cols-3">
     <article class="rounded-xl border border-border bg-card p-6 xl:col-span-2">
       <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex items-center gap-4"><img src="https://randomuser.me/api/portraits/women/44.jpg"
+        <div class="flex items-center gap-4"><img src="@(Model.User.AvatarUrl)"
                                                     alt="Portrait of Mia Chen" class="h-16 w-16 rounded-full object-cover">
           <div>
             <h2 class="font-heading text-lg font-semibold text-foreground">@Model.User.Username</h2>
@@ -37,22 +37,11 @@
         </div><button class="mt-5 text-sm font-semibold text-primary">Manage plan</button>
       </article>
     </section>
-    <section class="mt-6 rounded-xl border border-border bg-card">
-      <div class="flex flex-col gap-3 border-b border-border p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 class="font-heading text-lg font-semibold text-foreground">Connected TikTok accounts</h2>
-          <p class="mt-1 text-sm text-muted-foreground">Profiles approved for this workspace.</p>
-        </div>
-      
-        <button data-uxm-link="Connect TikTok Account Modal"
-                class="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"><span
-          class="inline-flex items-center gap-2"><iconify-icon icon="lucide:plus" class="text-lg"></iconify-icon>Connect
-          TikTok account</span></button>
 
-
-        </div>
     
-        @for (int i = 0; i< 1 ; i++)
+    <section class="mt-6 rounded-xl border border-border bg-card">
+
+       @foreach(var account in Model.ConnectedAccounts)
         {
           <div class="divide-y divide-border">
 
@@ -67,10 +56,9 @@
 
 
                 <div>
-                  <p class="font-semibold text-foreground">@Model.User.Username</p>
-                  <p class="text-sm text-muted-foreground">Last synced 2pm</p>
+                  <p class="font-semibold text-foreground">@account.Username</p>
+                  <p class="text-sm text-muted-foreground">Last synced @account.LastSyncedAt </p>
                 </div>
-
 
               </div>
 
@@ -84,8 +72,6 @@
             </div>
       
           }
-   
-
 
       </section>
       <section class="mt-6 grid gap-6 xl:grid-cols-2">

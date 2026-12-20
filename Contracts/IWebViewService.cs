@@ -5,5 +5,6 @@ namespace WevViewServices;
 
 public interface IWebViewService
 {
-    public Task<ProfileWebDto> GetUserProfileViewData(Guid UserId);
+    public Task<ProfileWebViewDto> GetUserProfileViewDataAsync(Guid UserId, CancellationToken ct);
+    public Task<AccountsWebViewDto> GetUserAccountsViewDataAsync(Guid UserId, CancellationToken ct);
 }

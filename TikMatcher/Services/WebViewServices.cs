@@ -1,4 +1,3 @@
-
 using Datalayer;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -14,12 +13,45 @@ public class WebViewService : IWebViewService
     {
         _dbcontext = dbcontext;
     }
-    public async Task<ProfileWebDto> GetUserProfileViewData(Guid UserId)
+
+    public async Task<AccountsWebViewDto> GetUserAccountsViewDataAsync(Guid UserId, CancellationToken ct)
     {
-        ProfileWebDto? dto = null;
+
         try
         {
-            dto = await _dbcontext.Users.Where(x => x.Id == UserId).Include(x => x.Subscription).Include(x => x.UserTikTokAccounts).AsNoTracking().Select(x => new ProfileWebDto
+            var accounts = await _dbcontext.TikTokAccounts.Where(x => x.UserId == UserId).Select(x => new ConnectedAccountDto
+            {
+                Id = x.TikTokAccountId,
+                Initial = string.Empty,
+                LastSyncedAt = x.LastCheckedAt,
+                Status = x.Status.ToString(),
+                Username = x.TikTokUsername
+
+            }).ToListAsync(ct);
+
+            return new AccountsWebViewDto
+            {
+                TotalConnectedAccounts = accounts.Count.ToString(),
+                ConnectedAccounts = accounts
+            };
+
+
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to get accounts page view data");
+        }
+
+        return new();
+
+    }
+
+    public async Task<ProfileWebViewDto> GetUserProfileViewDataAsync(Guid UserId, CancellationToken ct)
+    {
+        ProfileWebViewDto? dto = null;
+        try
+        {
+            dto = await _dbcontext.Users.Where(x => x.Id == UserId).Include(x => x.Subscription).Include(x => x.UserTikTokAccounts).AsNoTracking().Select(x => new ProfileWebViewDto
         {
             User = new UserProfileDto
             {
@@ -54,7 +86,7 @@ public class WebViewService : IWebViewService
             
         }catch(Exception ex)
         {
-           Log.Error(ex, "Failed to get user view data");
+           Log.Error(ex, "Failed to get profile page view data");
         }
 
         return dto ?? new();

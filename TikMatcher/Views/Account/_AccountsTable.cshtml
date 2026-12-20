@@ -1,0 +1,49 @@
+@model AccountsWebViewDto
+@{
+    var accounts = @Model.ConnectedAccounts;
+}
+
+
+<div class="overflow-x-auto">
+            
+    <table class="w-full min-w-[680px] text-left text-sm">
+               
+        <thead class="border-y border-border bg-muted text-xs uppercase tracking-wider text-muted-foreground">
+            <tr>
+                <th class="px-6 py-3">Account</th>
+                <th class="px-6 py-3">Status</th>
+                <th class="px-6 py-3">Last verified</th>
+                <th class="px-6 py-3">Automation Status</th>
+                <th class="px-6 py-3"></th>
+            </tr>
+        </thead>
+
+        <tbody class="divide-y divide-border text-foreground">
+
+            @foreach (var account in accounts)
+            {
+                <tr>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-base font-bold text-primary">
+                                @account.Username.First().ToString()</div>
+                                <div>
+                                    <p class="font-semibold text-foreground">@account.Username</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4"><span
+                            class="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">@account.Status</span>
+                        </td>
+                        <td class="px-6 py-4 text-muted-foreground">@account.LastSyncedAt</td>
+                        <td class="px-6 py-4 text-muted-foreground">Restricted</td>
+                        <td class="px-6 py-4 text-right"><button aria-label="More actions"
+                                                                 class="min-h-11 rounded-lg p-2 text-muted-foreground"><iconify-icon
+                            icon="lucide:more-horizontal" class="text-xl"></iconify-icon></button></td>
+                        </tr>
+           
+                    }
+                </tbody>
+            </table>
+        </div>
