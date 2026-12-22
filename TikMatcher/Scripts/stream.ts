@@ -97,26 +97,48 @@ export function InitStreamModal() {
         },
       });
 
-      document.addEventListener('input', ( e : InputEvent | any) => {
-        const value = e.target.value;
+      container.addEventListener('keydown', ( e : KeyboardEvent | any) => {
+        if (e.key === "Enter") {
+          connection.invoke("ClientKeyPress", "Enter");
+          return;
+        }
+        if (e.key === "Backspace") {
+          connection.invoke("ClientKeyPress", "Backspace");
+          return;
+        }
+
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
+          connection.invoke("ClientKeyShortCut", {
+            key: e.key,
+            ctrl: e.ctrlKey,
+            alt: e.altKey,
+            shift: e.shiftKey,
+            meta: e.metaKey
+          });
+          return;
+        }
+        const value = e.key;
+
         if(!value) return; 
-        connection.invoke("CreatorClick", e);
+        
+        connection.invoke("CreatorType", value);
       }); 
 
 
-      document.addEventListener('click', (e : PointerEvent) => {
+      container.addEventListener('click', (e : PointerEvent) => {
+
           var rect = container.getBoundingClientRect() as DOMRect;
 
           //get initial box height & width 
           const clientheight = container.clientHeight as number
 
           const clientwidth = container.clientWidth as number
-
+  
           //get coords
-          const x = Math.round((e.clientX - rect.left / rect.width) * clientwidth) as number; 
-          const y = Math.round((e.clientY - rect.top / rect.height) * clientheight) as number;
+          const x = Math.round((e.clientX - rect.left)/ rect.width * clientwidth) as number; 
+          const y = Math.round((e.clientY - rect.top) / rect.height * clientheight) as number;
 
-          connection.invoke("CreatorType", x , y);
+          connection.invoke("CreatorClick", x , y);
 
       });
 

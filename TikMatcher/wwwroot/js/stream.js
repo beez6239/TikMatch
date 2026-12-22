@@ -71,21 +71,39 @@ export function InitStreamModal() {
                         console.log("stream complete");
                     },
                 });
-                document.addEventListener('input', (e) => {
-                    const value = e.target.value;
+                container.addEventListener('keydown', (e) => {
+                    if (e.key === "Enter") {
+                        connection.invoke("ClientKeyPress", "Enter");
+                        return;
+                    }
+                    if (e.key === "Backspace") {
+                        connection.invoke("ClientKeyPress", "Backspace");
+                        return;
+                    }
+                    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
+                        connection.invoke("ClientKeyShortCut", {
+                            key: e.key,
+                            ctrl: e.ctrlKey,
+                            alt: e.altKey,
+                            shift: e.shiftKey,
+                            meta: e.metaKey
+                        });
+                        return;
+                    }
+                    const value = e.key;
                     if (!value)
                         return;
-                    connection.invoke("CreatorClick", e);
+                    connection.invoke("CreatorType", value);
                 });
-                document.addEventListener('click', (e) => {
+                container.addEventListener('click', (e) => {
                     var rect = container.getBoundingClientRect();
                     //get initial box height & width 
                     const clientheight = container.clientHeight;
                     const clientwidth = container.clientWidth;
                     //get coords
-                    const x = Math.round((e.clientX - rect.left / rect.width) * clientwidth);
-                    const y = Math.round((e.clientY - rect.top / rect.height) * clientheight);
-                    connection.invoke("CreatorType", x, y);
+                    const x = Math.round((e.clientX - rect.left) / rect.width * clientwidth);
+                    const y = Math.round((e.clientY - rect.top) / rect.height * clientheight);
+                    connection.invoke("CreatorClick", x, y);
                 });
             }
             catch (error) {
