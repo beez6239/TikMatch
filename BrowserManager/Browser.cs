@@ -145,7 +145,7 @@ public class BrowserSession
                     continue;
                 }
 
-                await Page.SetViewportSizeAsync(450, 720);
+                await Page.SetViewportSizeAsync(450, 616);
 
                 screenshot = await Page.ScreenshotAsync(new PageScreenshotOptions
                 {

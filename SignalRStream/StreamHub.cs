@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.SignalR;
 using TikMatchBrowserManager;
 using Serilog;
 using ContractsTasksRunner;
+using TikMatchWebDtos;
 
 namespace SignaRStream;
 
@@ -55,6 +56,9 @@ public class StreamHub : Hub
 
             if (sessionObject is BrowserSession session && session.Context is not null)
             {
+                //attach session
+                _manager.AttachConnection(connectionId, session.SessionId);
+
                 if (session.Page == null)
                 {
 
@@ -66,7 +70,7 @@ public class StreamHub : Hub
                         }
                         session.Page = await session.Context.NewPageAsync();
 
-                        return await session.Page.GotoAsync(StartUrl, new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
+                        return await session.Page.GotoAsync(StartUrl, new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60000 });
 
                     }, TimeSpan.FromSeconds(5), session?.StreamCts?.Token ?? CancellationToken.None);
 
@@ -74,7 +78,6 @@ public class StreamHub : Hub
 
 
                 }
-
 
 
                 await foreach (var frame in session.SessionFrameChannel.Reader.ReadAllAsync(session.StreamCts!.Token))
@@ -95,6 +98,7 @@ public class StreamHub : Hub
         try
         {
             var con = _manager.GetConnectionById(Context.ConnectionId);
+             Console.WriteLine($"Client click request for   {Context.ConnectionId} ");
             
             if (con is BrowserSession session)
             {
@@ -107,6 +111,125 @@ public class StreamHub : Hub
         {
             Log.Error(ex, "Failed to process click event for {0}", Context.ConnectionId);
         }
+
+    }
+
+
+
+    public async Task ClientWheel(int x, int y)
+    {
+        try
+        {
+            var con = _manager.GetConnectionById(Context.ConnectionId);
+             Console.WriteLine($"Client click request for  {Context.ConnectionId} ");
+            
+            if (con is BrowserSession session)
+            {
+                if (session.Page == null) return;
+                await session.Page.Mouse.WheelAsync(x, y);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to process click event for {0}", Context.ConnectionId);
+        }
+
+    }
+
+
+
+
+
+    public async Task CreatorType(string x)
+    {
+        try
+        {
+            if(string.IsNullOrWhiteSpace(x)) return;
+            var con = _manager.GetConnectionById(Context.ConnectionId);
+
+            if(con is BrowserSession session)
+            {
+                if(session.Page == null) return;
+                await session.Page.Keyboard.TypeAsync(x, new() {Delay = 5 }); 
+            }
+        }catch(Exception ex)
+        {
+            Log.Error(ex, "Failed to process typing event for {0}", Context.ConnectionId);
+        }
+    }
+
+    public async Task ClientKeyPress(string x)
+    {
+        try
+        {
+            if(string.IsNullOrWhiteSpace(x)) return;
+            var con = _manager.GetConnectionById(Context.ConnectionId);
+
+            if(con is BrowserSession session)
+            {
+                if(session.Page == null) return;
+                await session.Page.Keyboard.PressAsync(x, new() {Delay = 2 }); 
+            }
+        }catch(Exception ex)
+        {
+            Log.Error(ex, "Failed to process typing event for {0}", Context.ConnectionId);
+        }
+        
+    }
+
+
+    // public async Task ClientEnterKeyPress()
+    // {
+    //     try
+    //     {
+    //         var con = _manager.GetConnectionById(Context.ConnectionId);
+
+    //         if(con is BrowserSession session)
+    //         {
+    //             if(session.Page == null) return;
+    //             await session.Page.Keyboard.PressAsync("Enter", new() {Delay = 5 }); 
+    //         }
+    //     }catch(Exception ex)
+    //     {
+    //         Log.Error(ex, "Failed to process typing event for {0}", Context.ConnectionId);
+    //     }
+        
+    // }
+
+
+
+
+    public async Task ClientKeyShortCut(ShortCut shortCut)
+    {
+        var keys = new List<string>();
+
+        try
+        {
+            ArgumentNullException.ThrowIfNull(shortCut);
+
+            if (shortCut.Alt) keys.Add("Alt");
+            if (shortCut.Ctrl) keys.Add("Ctrl");
+            if (shortCut.Meta) keys.Add("Meta");
+            if (shortCut.Shift) keys.Add("Shift");
+            if (!string.IsNullOrEmpty(shortCut.Key)) keys.Add(shortCut.Key);
+
+            if (keys.Count <= 0) return;
+
+            var sessionObject = _manager.GetConnectionById(Context.ConnectionId);
+
+            if(sessionObject is BrowserSession session)
+            {
+               string combo = string.Join("+", keys);
+               session.Page?.Keyboard.PressAsync(combo, new() { Delay = 5});
+            }
+
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "failed to process shortcut event for {0}", Context.ConnectionId);
+        }
+       
 
     }
 
@@ -126,9 +249,9 @@ public class StreamHub : Hub
             await base.OnDisconnectedAsync(exception);
 
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-          //
+            Log.Error(ex, "Failed to disconnect session for {0}", Context.ConnectionId);
         }
 
 

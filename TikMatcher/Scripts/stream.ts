@@ -125,23 +125,45 @@ export function InitStreamModal() {
       }); 
 
 
-      container.addEventListener('click', (e : PointerEvent) => {
+      container.addEventListener("click", (e: PointerEvent) => {
+        var rect = container.getBoundingClientRect() as DOMRect;
 
-          var rect = container.getBoundingClientRect() as DOMRect;
+        //get initial box height & width
+        const clientheight = container.clientHeight as number;
 
-          //get initial box height & width 
-          const clientheight = container.clientHeight as number
+        const clientwidth = container.clientWidth as number;
 
-          const clientwidth = container.clientWidth as number
-  
-          //get coords
-          const x = Math.round((e.clientX - rect.left)/ rect.width * clientwidth) as number; 
-          const y = Math.round((e.clientY - rect.top) / rect.height * clientheight) as number;
+        //get coords
+        const x = Math.round(
+          ((e.clientX - rect.left) / rect.width) * clientwidth,
+        ) as number;
+        const y = Math.round(
+          ((e.clientY - rect.top) / rect.height) * clientheight,
+        ) as number;
 
-          connection.invoke("CreatorClick", x , y);
-
+        connection.invoke("CreatorClick", x, y);
       });
 
+
+      
+      let scrollX = 0;
+      let scrollY = 0;
+      let ticking = false;
+      container.addEventListener("wheel", (e: WheelEvent) => {
+        e.preventDefault();
+        scrollX = e.deltaX;
+        scrollY = e.deltaY;
+
+        if (!ticking) {
+          requestAnimationFrame(() => {
+            connection.invoke("ClientWheel", scrollX, scrollY);
+
+            scrollX = 0;
+            scrollY = 0;
+            ticking = false;
+          });
+        }
+      }, { passive : false}); 
 
 
     } catch (error) {

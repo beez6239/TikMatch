@@ -17,6 +17,9 @@ using ContractsRepository;
 using DatalayerRepository;
 using DataLayer.Seeders;
 using WevViewServices;
+using WebShareProxy;
+using TikMatchWebShare;
+using FinderProxyPool;
 
 namespace CollectionFactory;
 
@@ -38,6 +41,22 @@ public static class Factory
         collection.AddSingleton<ITaskRunner, TaskRunner>();
 
         collection.AddSingleton<IBrowserManager, BrowserManager>();
+
+
+        collection.AddSingleton<IWebShare>(sp =>
+        {
+            var config = sp.GetRequiredService<IConfiguration>();
+            var clientFactory = sp.GetRequiredService<IHttpClientFactory>();
+            
+            var url = config.GetSection("Webshare")["ApiUrl"] ?? throw new InvalidOperationException("proxy api url not found");
+
+            var key = config.GetSection("Webshare")["ApiKey"] ?? throw new InvalidOperationException("proxy api key not found");
+
+            return new WebShare(clientFactory, url, key);
+
+        });
+
+        collection.AddSingleton<IProxyPool, ProxyPool>();
    
 
         //register tele communicator

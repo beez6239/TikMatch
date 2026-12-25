@@ -7,6 +7,7 @@ using Browser;
 using CamoufoxNet;
 using Microsoft.Playwright;
 using Serilog;
+using TikCoreModelsProxy;
 
 namespace TikMatchBrowserManager;
 
@@ -19,24 +20,27 @@ public class BrowserManager : IBrowserManager
     private ConcurrentDictionary<string, CancellationTokenSource> ActiveStreamscts {get;set;} = [];
     private ConcurrentDictionary<string, CancellationTokenSource> ActiveSessionscts {get;set;} = []; 
 
+
+    private readonly ProxyClient? _proxyClient = null!;
+
     
     private IPlaywright? _pw; 
     // private IBrowserContext? _browsercontext; 
     private CamoufoxOptions _options;
 
-    public BrowserManager()
+    public BrowserManager(AuthenticatedProxy proxy)
     {
         _options = new CamoufoxOptions
         {
             Humanize = true,
             Window = (1270, 720),
             SlowMo = 1.5f,
-            // Proxy = new ProxyOptions
-            // {
-            //     Username = "",
-            //     Password = "",
-            //     Server = ""
-            // },
+            Proxy = new ProxyOptions
+            {
+                Username = proxy.credentials?.UserName ?? string.Empty,
+                Password = proxy.credentials?.Password ?? string.Empty,
+                Server = proxy.proxy?.ToString() ?? string.Empty
+            },
 
             // PersistentContextPath = ""
         };
@@ -79,6 +83,8 @@ public class BrowserManager : IBrowserManager
 
     public void AttachConnection(string ConnectionId, string sessionId)
     {
+        Console.WriteLine($"Attaching Con Id {ConnectionId}");
+
         _ConnectionMap[ConnectionId] = sessionId;
         if (_Sessions.TryGetValue(sessionId, out var session))
         {

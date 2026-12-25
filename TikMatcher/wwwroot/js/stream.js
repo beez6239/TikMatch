@@ -95,16 +95,32 @@ export function InitStreamModal() {
                         return;
                     connection.invoke("CreatorType", value);
                 });
-                container.addEventListener('click', (e) => {
+                container.addEventListener("click", (e) => {
                     var rect = container.getBoundingClientRect();
-                    //get initial box height & width 
+                    //get initial box height & width
                     const clientheight = container.clientHeight;
                     const clientwidth = container.clientWidth;
                     //get coords
-                    const x = Math.round((e.clientX - rect.left) / rect.width * clientwidth);
-                    const y = Math.round((e.clientY - rect.top) / rect.height * clientheight);
+                    const x = Math.round(((e.clientX - rect.left) / rect.width) * clientwidth);
+                    const y = Math.round(((e.clientY - rect.top) / rect.height) * clientheight);
                     connection.invoke("CreatorClick", x, y);
                 });
+                let scrollX = 0;
+                let scrollY = 0;
+                let ticking = false;
+                container.addEventListener("wheel", (e) => {
+                    e.preventDefault();
+                    scrollX = e.deltaX;
+                    scrollY = e.deltaY;
+                    if (!ticking) {
+                        requestAnimationFrame(() => {
+                            connection.invoke("ClientWheel", scrollX, scrollY);
+                            scrollX = 0;
+                            scrollY = 0;
+                            ticking = false;
+                        });
+                    }
+                }, { passive: false });
             }
             catch (error) {
                 console.error("Failed to start SignalR stream", error);
